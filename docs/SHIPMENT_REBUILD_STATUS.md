@@ -72,5 +72,5 @@
 2. **Superseded:** `build.sh` is now marked PRODUCTION ONLY; UAT uses `build-uat.sh` → `/var/www/sejel-uat`.
 3. **Superseded:** legacy patches/scripts are guarded; fresh install was proven (65/65 tests) and the test site dropped.
 4. Fixed in S3: `reopen`/`corrections` rewrites, `Owner` role check, `DashboardView` `selectedDate`.
-5. **Still open (security gate deliberately deferred):** plaintext public ports, no HTTPS, password policy/2FA, unbound live supervisor `emp@sejel.ly`, English `company` role badge, UAT `nohup` service not reboot-safe, uncorrected 31.9M-litre phantom sale.
+5. **Still open (security gate deliberately deferred):** plaintext public ports, no HTTPS, password policy/2FA, unbound live supervisor `emp@sejel.ly`, English `company` role badge, UAT `nohup` service not reboot-safe, and zero-collection days (7/8 Oct, 12 Nov). The 31.9M-litre phantom sale was **corrected on 2026-11-27** with owner approval: 7 Oct end and 8 Oct start both set to `3,544,562`, audit notes recorded, before/after evidence at `/var/backups/sejel-stabilization/2026-11-27/oct7_oct8_*`.
 6. UAT now contains walkthrough fixtures (8 shipments); decide whether to keep or clean them.

@@ -55,7 +55,7 @@ Sejel is an Arabic-first **fuel-station operations system**: pump readings and d
 | Live data | 1 station, 66 shifts, 408 meter readings, 65 reconciliations, 95 vouchers |
 | Roles | 4 custom roles (`Sejel Manager`, `Sejel Finance`, `Sejel Supervisor`, `Sejel Company`); System Manager acts as admin |
 | Isolation | Station binding via `User.sejel_station`; only bound supervisors are actually restricted |
-| Biggest risk | Uncorrected 31.9M-litre / LYD 4.8M phantom sale on live, plus weak authorization on report/detail APIs and public plaintext ports |
+| Biggest risk | Security gate still open (plaintext public ports, no HTTPS/2FA, unbound live supervisor); the 31.9M-litre phantom sale was corrected in Nov 2026, but two days still have zero collections |
 
 **Key architectural characteristic:** the system is *not* using ERPNext DocTypes. It uses its own DocTypes; there is no stock ledger, no submittable documents in practice, and no scheduler/worker. Business rules live in DocType controllers and whitelisted API functions, not in `hooks.doc_events` (which is commented out).
 
@@ -538,11 +538,11 @@ Priority labels: **P0** blocks correctness/security, **P1** high, **P2** medium/
 
 ### P0
 
-**B1. [LIVE] Phantom 31.9-million-litre sale and LYD 4.8M shortage (uncorrected for ~6 weeks).**
-Meter reading `6fqbru2crs` (meter `2a749tl9si`, 2026-10-07): `start=3,536,360`, `end=35,445,662`, `liters_sold=31,909,302`, no exception type, no notes. Next day resets to `3,557,742` with exception `other`. Reconciliation `34ct3ki4an` shows `total_liters=31,971,689`, `expected_sales=4,795,753.35`, `total_collection=0`, `difference=−4,795,753.35`, `is_archived=0`. `docs/superpowers/reviews/station-isolation-inventory.md` lists this exact pair as pending approval with before/after evidence; still open. The rest of the 408-reading chain has 0 continuity breaks.
+**B1. [LIVE] Phantom 31.9-million-litre sale — CORRECTED 2026-11-27.**
+Meter reading `6fqbru2crs` (meter `2a749tl9si`, 2026-10-07) had `end=35,445,662` and `liters_sold=31,909,302`; the digits match a dropped decimal point in `3,544,566.x`. With owner approval the pair was corrected to `7 Oct end = 3,544,562` and `8 Oct start = 3,544,562`, both marked `exception_type = correction` with Arabic audit notes. Before/after evidence: `/var/backups/sejel-stabilization/2026-11-27/oct7_oct8_{before,after}.txt`; DB backup `20261127_221245-*`. Reconciliation `34ct3ki4an` went from `31,971,689 L / 4,795,753.35 LYD` to `70,589 L / 10,588.35 LYD`. The reading chain is now continuous. This is no longer an open blocker.
 
-**B2. [LIVE] Three closed days booked liters but zero collections.**
-2026-10-07 (above), 2026-10-08 (`35vs1o5r46`, 93,074 L → 13,961.10 expected, 0 collected), 2026-11-12 (90,290 L → −13,543.50). Their shifts have 0 cash/voucher/POS rows. Client-facing daily/monthly reports include these phantom shortages (≈ LYD 4.82M total).
+**B2. [LIVE] Closed days booked litres but zero collections — partially resolved.**
+The phantom component of 7 Oct was removed in the B1 correction. Remaining: 7 Oct `70,589 L / 10,588.35 LYD expected, 0 collected`; 8 Oct `106,254 L / 15,938.10 LYD expected, 0 collected` (was 93,074 L before this meter's 13,180 L was rebooked); 12 Nov `90,290 L → −13,543.50`. Their shifts have 0 cash/voucher/POS rows. This is now a **collection-entry** issue, not a reading error, and still affects client-facing reports.
 
 **B3. [LIVE] Station isolation inert for the only live supervisor.**
 `emp@sejel.ly` has `Sejel Supervisor` but `sejel_station = NULL`; `tabUser Permission` = 0 rows. `scoped_station()` returns `None` for unbound users (`SC:4-20`), so `check_station()`, filter injection and payload checks are all no-ops. There is no finance user live. Claims in `BUSINESS_INVARIANTS.md` §8.1 and `PILOT_HANDOFF_AR.md` §6.2 (“supervisor/finance → assigned station only”) are not true in production.
@@ -666,7 +666,7 @@ for p in sorted(glob.glob('/home/frappe/bench/apps/sejel_app/sejel_app/sejel_app
     print(d['name'], '|', ','.join(f['fieldname'] for f in d['fields']))
 PY
 
-# Known phantom sale (B1)
+# Corrected reading pair (B1 — 2026-11-27)
 su - postgres -c "psql -d $LIVE_DB -c 'SELECT name,start_reading,end_reading,liters_sold FROM \"tabMeter Reading\" WHERE name IN (\"6fqbru2crs\",\"pqfiqfsk0d\")'"
 
 # SPA build & deploy
