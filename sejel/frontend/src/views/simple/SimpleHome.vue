@@ -14,11 +14,10 @@
       <Icon name="check" :size="16" /> تم إقفال اليوم
     </div>
 
-    <!-- The 3–4 primary actions. Delivery renders only for roles that hold
-         Delivery create permission (B1 decision a): it is hidden, never an
-         error state, for everyone else. -->
+    <!-- The 4 primary actions. The unified Shipment form grants create to
+         supervisors as well as managers, so every Simple Mode user sees it. -->
     <div class="grid grid-cols-2 gap-3">
-      <RouterLink v-if="canDeliver" to="/simple/delivery" data-testid="simple-nav-delivery"
+      <RouterLink to="/simple/delivery" data-testid="simple-nav-delivery"
         class="btn-card bg-white border-blue-200 text-blue-900">
         <Icon name="island" :size="30" class="text-blue-500" />
         <span>توريد وقود</span>
@@ -155,9 +154,6 @@ const dash = ref(null)
 const incomeReport = ref(null)
 
 const mayCloseDay = computed(() => canCloseDay(auth.user))
-// B1 (option a): Delivery create is manager-level per the DocType matrix
-// (Sejel Supervisor holds read-only Delivery). Hide, never error.
-const canDeliver = computed(() => isManagerLevel(auth.user))
 const showManagerMode = computed(() => isManagerLevel(auth.user))
 
 const dateStr = new Date().toISOString().slice(0, 10)
@@ -246,8 +242,8 @@ const todayLog = computed(() => {
     rows.push({ icon: '🛢️', text: `قراءة خزان ${tankNameById.value[r.tank] || r.tank} — ${fmtNum(r.reading_level, 3)} لتر` })
   }
   for (const d of deliveriesList.value) {
-    if (!String(d.arrival_date || '').startsWith(dateStr)) continue
-    rows.push({ icon: '🚚', text: `توريد وقود — ${fmtNum(d.expected_quantity ?? d.requested_quantity ?? 0)} لتر` })
+    if (!String(d.shipment_date || '').startsWith(dateStr)) continue
+    rows.push({ icon: '🚚', text: `توريد وقود — ${fmtNum(d.invoiced_qty ?? 0)} لتر` })
   }
   return rows
 })
@@ -260,10 +256,12 @@ function lastDip(t) {
 
 async function loadDeliveries() {
   try {
-    const { data } = await api.get('/deliveries/', { params: { station: stationStore.currentStation } })
+    const { data } = await api.get('/shipments/', {
+      params: { station: stationStore.currentStation, limit_page_length: 0 },
+    })
     const list = data.results || data || []
     deliveriesList.value = list
-    deliveriesToday.value = list.filter((d) => String(d.arrival_date || '').startsWith(dateStr)).length
+    deliveriesToday.value = list.filter((d) => String(d.shipment_date || '').startsWith(dateStr)).length
   } catch { /* context line only — never blocks the home screen */ }
 }
 

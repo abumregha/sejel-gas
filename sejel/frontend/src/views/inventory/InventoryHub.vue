@@ -28,13 +28,12 @@ import { canSee } from '../../utils/roles'
 const auth = useAuthStore()
 
 const CARDS = [
-  { to: '/inventory/deliveries', icon: '🚚', label: 'الشحنات', desc: 'توريد الوقود وتسليمه للمحطة' },
+  { to: '/inventory/shipments', icon: '🚚', label: 'الشحنات', desc: 'سجل الشحنات والتوريد' },
+  { to: '/inventory/shipments/create', icon: '➕', label: 'شحنة جديدة', desc: 'الفاتورة وقياس الاستلام في شاشة واحدة' },
   { to: '/inventory/tank-readings', icon: '📖', label: 'قراءات الخزانات', desc: 'سجل قراءات مستوى الوقود' },
   { to: '/inventory/transfers', icon: '🔁', label: 'التحويلات', desc: 'نقل الوقود بين الخزانات', roles: ['admin', 'manager'] },
-  { to: '/inventory/shortages', icon: '⚠️', label: 'النقص', desc: 'تسجيل النواقص والفرق', roles: ['admin', 'manager'] },
   { to: '/inventory/fuel-reconciliation', icon: '📉', label: 'تسوية الوقود', desc: 'مطابقة التوريد مع القراءات', roles: ['admin', 'manager', 'finance'] },
   { to: '/inventory/requests', icon: '📝', label: 'طلبات التوريد', desc: 'طلب وقود إضافي' },
-  { to: '/inventory/shipment-schedules', icon: '📅', label: 'جدول الشحنات', desc: 'جدولة التوريد القادم', roles: ['admin', 'manager', 'finance'] },
 ]
 
 const visible = computed(() => CARDS.filter((c) => canSee(auth.user, c.roles)))

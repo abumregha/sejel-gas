@@ -144,6 +144,7 @@ import { ref, computed, onMounted, watch } from 'vue'
 import { useRouter, useRoute } from 'vue-router'
 import { useAuthStore } from '../stores/auth'
 import { useStationStore } from '../stores/station'
+import { useShipmentAccess } from '../composables/useShipmentAccess'
 import UxFeedbackWidget from '../components/UxFeedbackWidget.vue'
 import { useToast } from '../composables/useToast'
 
@@ -151,6 +152,8 @@ const { toast, dismiss } = useToast()
 
 const auth = useAuthStore()
 const stationStore = useStationStore()
+const { access: shipmentAccess, load: loadShipmentAccess } = useShipmentAccess()
+loadShipmentAccess()
 const router = useRouter()
 const route = useRoute()
 const sidebarOpen = ref(false)
@@ -253,12 +256,16 @@ const navGroups = computed(() => {
       items: [
         { to: '/settings/users', icon: '👤', label: 'إدارة المستخدمين', roles: ['admin'] },
         { to: '/settings/reference-data', icon: '🗂️', label: 'البيانات المرجعية', roles: ['admin', 'manager'] },
+        { to: '/settings/marketing-companies', icon: '🏢', label: 'شركات التوريد', roles: ['admin', 'manager'], companyOnly: true },
         { to: '/guide', icon: '📖', label: 'دليل الاستخدام' },
       ],
     },
   ]
   return groups
-    .map((g) => ({ ...g, items: g.items.filter((i) => can(i.roles)) }))
+    .map((g) => ({
+      ...g,
+      items: g.items.filter((i) => can(i.roles) || (i.companyOnly && shipmentAccess.value.is_company)),
+    }))
     .filter((g) => g.items.length)
 })
 

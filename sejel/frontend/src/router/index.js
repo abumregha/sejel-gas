@@ -16,7 +16,8 @@ const routes = [
       { path: 'readings', name: 'simple-readings', component: () => import('../views/simple/SimpleReadings.vue') },
       { path: 'income', name: 'simple-income', component: () => import('../views/simple/SimpleIncome.vue') },
       { path: 'tank-reading', name: 'simple-tank-reading', component: () => import('../views/simple/SimpleTankReading.vue') },
-      { path: 'delivery', name: 'simple-delivery', component: () => import('../views/simple/SimpleDelivery.vue') },
+      // Unified Shipment form also works in Simple Mode (phone width).
+      { path: 'delivery', name: 'simple-delivery', component: () => import('../views/inventory/ShipmentForm.vue') },
     ],
   },
   {
@@ -101,21 +102,21 @@ const routes = [
 
       // Inventory
       { path: 'inventory', name: 'inventory-hub', component: () => import('../views/inventory/InventoryHub.vue') },
-      { path: 'inventory/deliveries', name: 'deliveries', component: () => import('../views/inventory/DeliveryList.vue') },
-      { path: 'inventory/deliveries/create', name: 'delivery-create', component: () => import('../views/inventory/ShipmentForm.vue'), meta: { forceType: 'delivery' } },
-      { path: 'inventory/deliveries/:id', name: 'delivery-detail', component: () => import('../views/inventory/DeliveryDetail.vue') },
+      // New Shipment DocType. Old delivery paths stay as aliases so existing
+      // deep links keep working; the old screens are replaced by these two.
+      { path: 'inventory/shipments', name: 'shipments', component: () => import('../views/inventory/ShipmentList.vue') },
+      { path: 'inventory/deliveries', name: 'deliveries', component: () => import('../views/inventory/ShipmentList.vue') },
+      { path: 'inventory/shipments/create', name: 'shipment-create', component: () => import('../views/inventory/ShipmentForm.vue') },
+      { path: 'inventory/deliveries/create', name: 'delivery-create', component: () => import('../views/inventory/ShipmentForm.vue') },
+      { path: 'inventory/shipments/:id', name: 'shipment-edit', component: () => import('../views/inventory/ShipmentForm.vue') },
+      { path: 'inventory/deliveries/:id', name: 'delivery-detail', component: () => import('../views/inventory/ShipmentForm.vue') },
       { path: 'inventory/tank-readings', name: 'tank-readings', component: () => import('../views/inventory/TankReadingList.vue') },
       { path: 'inventory/transfers', name: 'transfers', component: () => import('../views/inventory/TransferList.vue') },
       { path: 'inventory/transfers/create', name: 'transfer-create', component: () => import('../views/inventory/TransferForm.vue') },
-      { path: 'inventory/shortages', name: 'shortages', component: () => import('../views/inventory/ShortageList.vue') },
       { path: 'inventory/fuel-reconciliation', name: 'fuel-reconciliation', component: () => import('../views/inventory/FuelReconciliationList.vue') },
       { path: 'inventory/requests', name: 'delivery-requests', component: () => import('../views/inventory/RequestList.vue') },
       { path: 'inventory/requests/create', name: 'request-create', component: () => import('../views/inventory/RequestForm.vue') },
       { path: 'inventory/requests/:id', name: 'request-detail', component: () => import('../views/inventory/RequestDetail.vue') },
-      { path: 'inventory/shipment-schedules', name: 'shipment-schedules', component: () => import('../views/inventory/ShipmentScheduleList.vue') },
-      { path: 'inventory/shipment-schedules/create', name: 'shipment-schedule-create', component: () => import('../views/inventory/ShipmentForm.vue'), meta: { forceType: 'schedule' } },
-      { path: 'inventory/shipments/create', name: 'shipment-create', component: () => import('../views/inventory/ShipmentForm.vue') },
-      { path: 'inventory/shipments/:id', name: 'shipment-edit', component: () => import('../views/inventory/ShipmentForm.vue') },
 
       // Reports
       { path: 'reports', name: 'report-hub', component: () => import('../views/reports/ReportHub.vue') },
@@ -124,12 +125,14 @@ const routes = [
       { path: 'reports/monthly', name: 'report-monthly', component: () => import('../views/reports/MonthlyReport.vue') },
       { path: 'reports/inventory', name: 'report-inventory', component: () => import('../views/reports/InventoryReport.vue') },
       { path: 'reports/balance', name: 'report-balance', component: () => import('../views/reports/BalanceReport.vue') },
-      { path: 'reports/delivery-print', name: 'report-delivery-print', component: () => import('../views/reports/DeliveryPrint.vue') },
-      { path: 'reports/shipments', name: 'report-shipments', component: () => import('../views/reports/ShipmentReport.vue') },
+      { path: 'reports/shipments-monthly-station', name: 'report-shipments-station', component: () => import('../views/reports/ShipmentStationReport.vue') },
+      { path: 'reports/shipments-monthly-company', name: 'report-shipments-company', component: () => import('../views/reports/ShipmentCompanyReport.vue') },
+      { path: 'reports/shipments-anomalies', name: 'report-shipments-anomalies', component: () => import('../views/reports/ShipmentAnomaliesReport.vue') },
 
       // Settings
       { path: 'settings/users', name: 'users', component: () => import('../views/settings/UsersList.vue') },
       { path: 'settings/reference-data', name: 'reference-data', component: () => import('../views/settings/ReferenceData.vue') },
+      { path: 'settings/marketing-companies', name: 'marketing-companies', component: () => import('../views/settings/MarketingCompanyList.vue') },
       { path: 'settings/users/create', name: 'user-create', component: () => import('../views/settings/UserForm.vue') },
       { path: 'settings/users/:id/edit', name: 'user-edit', component: () => import('../views/settings/UserForm.vue') },
       { path: 'guide', name: 'guide', component: () => import('../views/guide/GuideView.vue') },
