@@ -1,6 +1,10 @@
 #!/usr/bin/env bash
 set -euo pipefail
 
+# PRODUCTION ONLY — writes ../staticfiles/vue (nginx :8004 root) and the
+# Frappe app's shared public/assets. Never use this for UAT: run build-uat.sh
+# instead, which deploys only to /var/www/sejel-uat.
+
 # ── Vite build ──────────────────────────────────────────────
 cd "$(dirname "$0")"
 npm run build
