@@ -1,6 +1,6 @@
 # Simple Mode — Build & Verification Report
 
-**Scope:** Frontend only. A radically simple operator UI under `/simple/` routes ("Simple Mode"); the existing UI becomes "Manager Mode". Verified end-to-end against the isolated QA site `sejel_uat` on **:8007 only** (:8004 untouched). Backend code, DocTypes, and permissions unchanged.
+**Scope (historical, 2026-11-17):** Frontend only. A radically simple operator UI under `/simple/` routes ("Simple Mode"); the existing UI becomes "Manager Mode". Verified end-to-end against the isolated QA site `sejel_uat` on **:8007 only** (:8004 untouched). Backend code, DocTypes, and permissions unchanged **at that time**. Current state: `docs/CURRENT_SYSTEM_DOCUMENTATION.md`.
 
 **Verification:** `sejel/e2e-tests/simple-mode-verify.js` — **26/26 PASS** (Playwright, :8007, mobile viewport 390×844, RTL).
 

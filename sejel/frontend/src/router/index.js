@@ -77,7 +77,6 @@ const routes = [
       { path: 'shifts/create', name: 'shift-create', component: () => import('../views/shifts/ShiftForm.vue') },
       { path: 'shifts/:id', name: 'shift-detail', component: () => import('../views/shifts/ShiftDetail.vue') },
       { path: 'shifts/:id/readings', name: 'shift-readings', component: () => import('../views/shifts/ReadingForm.vue') },
-      { path: 'shifts/:id/close', name: 'shift-close', component: () => import('../views/shifts/CloseShift.vue') },
       { path: 'shifts/gaps', name: 'meter-gaps', component: () => import('../views/shifts/MeterGapReport.vue') },
 
       // Finance
@@ -104,12 +103,12 @@ const routes = [
       { path: 'inventory', name: 'inventory-hub', component: () => import('../views/inventory/InventoryHub.vue') },
       // New Shipment DocType. Old delivery paths stay as aliases so existing
       // deep links keep working; the old screens are replaced by these two.
-      { path: 'inventory/shipments', name: 'shipments', component: () => import('../views/inventory/ShipmentList.vue') },
-      { path: 'inventory/deliveries', name: 'deliveries', component: () => import('../views/inventory/ShipmentList.vue') },
-      { path: 'inventory/shipments/create', name: 'shipment-create', component: () => import('../views/inventory/ShipmentForm.vue') },
-      { path: 'inventory/deliveries/create', name: 'delivery-create', component: () => import('../views/inventory/ShipmentForm.vue') },
-      { path: 'inventory/shipments/:id', name: 'shipment-edit', component: () => import('../views/inventory/ShipmentForm.vue') },
-      { path: 'inventory/deliveries/:id', name: 'delivery-detail', component: () => import('../views/inventory/ShipmentForm.vue') },
+      { path: 'inventory/shipments', name: 'shipments', component: () => import('../views/inventory/ShipmentList.vue'), meta: { roles: ['admin', 'manager', 'finance', 'supervisor', 'company', 'owner'] } },
+      { path: 'inventory/deliveries', name: 'deliveries', component: () => import('../views/inventory/ShipmentList.vue'), meta: { roles: ['admin', 'manager', 'finance', 'supervisor', 'company', 'owner'] } },
+      { path: 'inventory/shipments/create', name: 'shipment-create', component: () => import('../views/inventory/ShipmentForm.vue'), meta: { roles: ['admin', 'manager', 'finance', 'supervisor', 'company', 'owner'] } },
+      { path: 'inventory/deliveries/create', name: 'delivery-create', component: () => import('../views/inventory/ShipmentForm.vue'), meta: { roles: ['admin', 'manager', 'finance', 'supervisor', 'company', 'owner'] } },
+      { path: 'inventory/shipments/:id', name: 'shipment-edit', component: () => import('../views/inventory/ShipmentForm.vue'), meta: { roles: ['admin', 'manager', 'finance', 'supervisor', 'company', 'owner'] } },
+      { path: 'inventory/deliveries/:id', name: 'delivery-detail', component: () => import('../views/inventory/ShipmentForm.vue'), meta: { roles: ['admin', 'manager', 'finance', 'supervisor', 'company', 'owner'] } },
       { path: 'inventory/tank-readings', name: 'tank-readings', component: () => import('../views/inventory/TankReadingList.vue') },
       { path: 'inventory/transfers', name: 'transfers', component: () => import('../views/inventory/TransferList.vue') },
       { path: 'inventory/transfers/create', name: 'transfer-create', component: () => import('../views/inventory/TransferForm.vue') },
@@ -124,15 +123,15 @@ const routes = [
       { path: 'reports/daily-statement', name: 'report-daily-statement', component: () => import('../views/reports/DailyStatementReport.vue') },
       { path: 'reports/monthly', name: 'report-monthly', component: () => import('../views/reports/MonthlyReport.vue') },
       { path: 'reports/inventory', name: 'report-inventory', component: () => import('../views/reports/InventoryReport.vue') },
-      { path: 'reports/balance', name: 'report-balance', component: () => import('../views/reports/BalanceReport.vue') },
-      { path: 'reports/shipments-monthly-station', name: 'report-shipments-station', component: () => import('../views/reports/ShipmentStationReport.vue') },
-      { path: 'reports/shipments-monthly-company', name: 'report-shipments-company', component: () => import('../views/reports/ShipmentCompanyReport.vue') },
-      { path: 'reports/shipments-anomalies', name: 'report-shipments-anomalies', component: () => import('../views/reports/ShipmentAnomaliesReport.vue') },
+      { path: 'reports/balance', name: 'report-balance', component: () => import('../views/reports/BalanceReport.vue'), meta: { roles: ['admin', 'company', 'owner'] } },
+      { path: 'reports/shipments-monthly-station', name: 'report-shipments-station', component: () => import('../views/reports/ShipmentStationReport.vue'), meta: { roles: ['admin', 'manager', 'finance', 'supervisor', 'company', 'owner'] } },
+      { path: 'reports/shipments-monthly-company', name: 'report-shipments-company', component: () => import('../views/reports/ShipmentCompanyReport.vue'), meta: { roles: ['admin', 'company', 'owner'] } },
+      { path: 'reports/shipments-anomalies', name: 'report-shipments-anomalies', component: () => import('../views/reports/ShipmentAnomaliesReport.vue'), meta: { roles: ['admin', 'company', 'owner'] } },
 
       // Settings
       { path: 'settings/users', name: 'users', component: () => import('../views/settings/UsersList.vue') },
       { path: 'settings/reference-data', name: 'reference-data', component: () => import('../views/settings/ReferenceData.vue') },
-      { path: 'settings/marketing-companies', name: 'marketing-companies', component: () => import('../views/settings/MarketingCompanyList.vue') },
+      { path: 'settings/marketing-companies', name: 'marketing-companies', component: () => import('../views/settings/MarketingCompanyList.vue'), meta: { roles: ['admin', 'manager', 'company', 'owner'] } },
       { path: 'settings/users/create', name: 'user-create', component: () => import('../views/settings/UserForm.vue') },
       { path: 'settings/users/:id/edit', name: 'user-edit', component: () => import('../views/settings/UserForm.vue') },
       { path: 'guide', name: 'guide', component: () => import('../views/guide/GuideView.vue') },
@@ -147,7 +146,7 @@ const router = createRouter({
 
 import { useAuthStore } from '../stores/auth'
 import { useStationStore } from '../stores/station'
-import { isManagerLevel } from '../utils/roles'
+import { canSee, isManagerLevel } from '../utils/roles'
 
 router.beforeEach(async (to, from, next) => {
   if (to.meta.public) return next()
@@ -156,6 +155,11 @@ router.beforeEach(async (to, from, next) => {
   await auth.restore()
   if (!auth.isLoggedIn) {
     return next('/login/')
+  }
+
+  // Route-level role gate (client-side mirror; server checks remain authoritative).
+  if (to.meta.roles && !canSee(auth.user, to.meta.roles)) {
+    return next('/')
   }
 
   // Initialize station context (loads stations, enforces bound station)

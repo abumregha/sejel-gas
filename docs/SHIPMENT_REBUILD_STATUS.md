@@ -22,12 +22,12 @@
 3. Unmeasured receipt flag = **`confirm_unmeasured=1`** API flag.
 4. Deposit balance grouped **per station, then summed**.
 5. `Sejel Company` gets **full CRUD on Shipment** in addition to permlevel 1.
-6. `Sejel Company` **bypasses station scoping** like Sejel Manager.
+6. `Sejel Company` **bypasses station scoping like Sejel Manager** — *superseded in Phase 1*: Company users are now confined to stations of their own marketing company (fail-closed list), and an unbound Company user sees nothing.
 7. Anomaly confirmation enforced at **API level** (model-level save remains warning-only).
-8. Company users identified by **shipments-scoped `my_access` endpoint** (auth.py untouched).
+8. Company users identified by **shipments-scoped `my_access` endpoint** (auth.py untouched) — *removed in Phase 1*: `auth.py` now maps `Sejel Company` → SPA role `company`, and the endpoint/composable/nginx route were deleted.
 9. Old shipment/delivery routes kept as **aliases** to unified screens.
 10. Marketing Company CRUD placed in **Settings**, visible to admin/company/manager.
-11. Phase 4: `Shortage Claim` **removed**; old report endpoints/screens **deleted**; obsolete test deleted, historical patches/scripts left untouched.
+11. Phase 4: `Shortage Claim` **removed**; old report endpoints/screens **deleted**; obsolete test deleted, historical patches/scripts left untouched — *superseded in stabilization Phase 2*: the legacy patches/scripts are now guarded and a fresh install succeeds.
 
 ## Phase status
 
@@ -37,6 +37,11 @@
 | 2 — API | `shipments` CRUD slug + delegation; `my_access`, `check_anomaly_warnings`; 3 reports; Excel + RTL A4 print; UAT nginx rewrites; 12 API tests | 12/12 OK, migrate OK, 403 anonymous probes |
 | 3 — Frontend | One unified `ShipmentForm.vue`; list, 3 report screens, Marketing Company CRUD; `useShipmentAccess`; hub/route/nav updates; UAT build+deploy | build OK, 12/12 asset needles, 26 backend tests OK |
 | 4 — Cleanup | Deleted 5 DocTypes, old endpoints/routes/screens; rewrote Station Deposit balance, dashboard alert, scoping, balance report; docs updated | 26/26 backend tests OK, migrate removed 5 orphan DocTypes, build+deploy clean |
+| S0 — Promotion | Production promoted to new code: backup, migrate, SPA build, nginx rewrites, restart | counts unchanged 66/408/65; legacy metadata 5→0; `pong`; no new errors |
+| S1 — Company role | `User.sejel_company`, SPA role `company`, fail-closed scoping, `my_access` removed, router `meta.roles` | 5/5 scope tests + 12/12 API + 14/14 model = 31 OK |
+| S2 — Fresh install | Legacy patch/scripts guarded; fresh site installed and dropped | fresh 65/65 OK; UAT 65/65 OK; 2 scope fields, 4 roles, 7 DocPerms |
+| S3 — Defects | `reopen`/`corrections` nginx rewrites (both sites), System Manager-only reopen, `selectedDate` fix, `CloseShift.vue` removed | 2/2 reopen tests + 67/67 UAT OK; route probes 403 |
+| S4 — Evidence | `scripts/uat_shipments_walkthrough.py`, `scripts/uat_screenshots.cjs`, Arabic print labels | 32/32 checks, 0 failures; PDF/PNG + 3 user screenshots; UAT 67/67 OK |
 
 ## Acceptance tests (all automated)
 
@@ -55,15 +60,17 @@
 
 ## Final UAT state (verified by SQL on `sejel_uat_db`)
 
-- Sejel DocTypes: **31**; `Shipment` rows: **0**; `Sejel Company` role present; 7 `Shipment` DocPerm rows.
-- Old DocType metadata deleted; physical tables `tabDelivery`, `tabShipment Schedule`, `tabStock Entry`, `tabStock Entry Detail`, `tabShortage Claim` remain empty (Frappe does not drop tables on DocType deletion).
-- Marketing Company settings columns: 4 present.
-- UAT SPA entry `index-BkIkg-Nx.js`; fresh-asset check found 0 required strings missing and 0 stale strings in 85 JS chunks.
+- Sejel DocTypes: **31**; `Shipment` rows: **8** (walkthrough fixtures); `Sejel Company` role present; 7 `Shipment` DocPerm rows.
+- Old DocType metadata deleted; physical tables `tabDelivery`, `tabShipment Schedule`, `tabStock Entry`, `tabStock Entry Detail`, `tabShortage Claim` remain; 3 legacy `Delivery` rows remain on production and were exported to `legacy_shipment_rows.json`.
+- Marketing Company settings columns: 4 present; `User.sejel_station` and `User.sejel_company` both created by install/migrate hooks.
+- UAT SPA entry `index-CqiMSC2j.js`; production entry `index-BkIkg-Nx.js`.
+- Printed station report: `/tmp/opencode/shipment_station_report.pdf` + `.png`; user views: `view_manager.png`, `view_supervisor.png`, `view_company.png`.
 
 ## Open items / deviations (not fixed by this task)
 
-1. `auth.py` still maps `Sejel Company` to SPA role `supervisor`, so company users land in Simple Mode; the shipments screens remain reachable via direct URLs and the Settings link once `my_access` resolves.
-2. `build.sh` copies assets into the app's shared `public/assets` directory (also served by production nginx static); no production bench/site command was run, but the asset files are shared on disk.
-3. Historical patch `v2_fuel_consolidation.py`, `pilot_cleanup.py`, `reset_utils.py` still mention deleted DocTypes by design; a fresh-site install would need them updated.
-4. Out-of-scope defects carried over from the baseline doc: broken `/shifts/:id/reopen` and `/corrections` nginx rewrites, nonexistent `Owner` role, unbound live supervisor, plaintext public ports, uncorrected 31.9M-litre phantom sale, `DashboardView` undefined `selectedDate`.
-5. New shipment tables have zero rows on UAT; a real deposit→shipment→balance cycle on live data is still required before production rollout.
+1. **Superseded:** `auth.py` now maps `Sejel Company` → SPA role `company`; `my_access` was removed.
+2. **Superseded:** `build.sh` is now marked PRODUCTION ONLY; UAT uses `build-uat.sh` → `/var/www/sejel-uat`.
+3. **Superseded:** legacy patches/scripts are guarded; fresh install was proven (65/65 tests) and the test site dropped.
+4. Fixed in S3: `reopen`/`corrections` rewrites, `Owner` role check, `DashboardView` `selectedDate`.
+5. **Still open (security gate deliberately deferred):** plaintext public ports, no HTTPS, password policy/2FA, unbound live supervisor `emp@sejel.ly`, English `company` role badge, UAT `nohup` service not reboot-safe, uncorrected 31.9M-litre phantom sale.
+6. UAT now contains walkthrough fixtures (8 shipments); decide whether to keep or clean them.

@@ -1,5 +1,7 @@
 # Sejel — Interface Minimization: Essence & Handoff
 
+> **Historical document (2026-11-18).** Screens and routes changed afterwards (unified Shipment form, Company role, removed old shipment screens). Current screen inventory: `docs/CURRENT_SYSTEM_DOCUMENTATION.md` §5.
+
 **Purpose:** consolidate what the minimization effort is, what was already done across the
 two prior sessions, the verified current state, the regressions found in the last round, and
 the next candidates. This is the "start here" doc for continuing the work.

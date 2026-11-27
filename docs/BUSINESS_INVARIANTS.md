@@ -1,5 +1,7 @@
 # Sejel — Business Invariants
 
+> **Historical document (2026-08-27).** It references the pre-Frappe Django layout and some removed DocTypes. Current source of truth: `docs/CURRENT_SYSTEM_DOCUMENTATION.md` and `docs/SHIPMENT_REBUILD_STATUS.md`.
+
 > **Date:** 2026-08-27  
 > **Status:** Living Document  
 > **Purpose:** Every formula in the system, with corresponding test coverage.

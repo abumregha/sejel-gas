@@ -1,7 +1,10 @@
 # Deployment — single bench, shared code
 
 **Current topology (as of 2026-11-27, promotion completed):** one Frappe bench at
-`/home/frappe/bench` serves **both** sites:
+`/home/frappe/bench` serves **both** sites. Phase 0 promoted production to the rebuilt code;
+Phases 1–4 were later promoted with a second `migrate`, nginx rewrites and a service restart
+after a stale-module `ImportError` (`company_stations`) proved that a restart is mandatory
+after every code change on this shared bench.
 
 | Site | Web | SPA (nginx) | Purpose |
 |---|---|---|---|
@@ -16,8 +19,11 @@ testing data, not for testing a different code version. Do not create a second b
 - `develop` / `master` — current deployed code (shipment rebuild).
 - `production` / `uat` branches and `prod-pre-shipment-rebuild`, `uat-shipment-rebuild`,
   `pre-promotion-2026-11-27` tags are kept as rollback/history points only.
-- GitHub is the rollback source for code; `/var/backups/sejel-stabilization/` is the rollback
-  source for data.
+- GitHub is the rollback source for code; `/var/backups/sejel-stabilization/` and
+  `/home/frappe/bench/sites/sejel.local/private/backups/` are the rollback sources for data.
+- Fresh-install proof: `bench new-site fresh_test.local --no-setup-db` +
+  `install-app sejel_app` → 65/65 tests, then the site and its DB/role were dropped.
+  Legacy patches that name removed DocTypes are now guarded.
 
 ## Promotion procedure (uat → production)
 
@@ -41,7 +47,7 @@ su - frappe -c "cd /home/frappe/bench && bench --site sejel.local migrate"
 cd /root/projects/Sejel/sejel/frontend && bash build.sh
 # build.sh is PRODUCTION ONLY. For UAT use: bash build-uat.sh (writes /var/www/sejel-uat).
 
-# 5. Restart and verify
+# 5. MANDATORY restart (workers run --noreload and cache modules); then verify
 systemctl restart sejel-bench
 curl -s http://127.0.0.1:8002/api/method/frappe.ping
 curl -s http://127.0.0.1:8004/app/ | grep -o 'index-[A-Za-z0-9_-]*\.js'
@@ -67,7 +73,12 @@ systemctl restart sejel-bench
 ## Known constraints
 
 - Both sites share one code checkout: a code change or `bench migrate` affects both sites at runtime,
-  even if only one site is named in the command.
+  even if only one site is named in the command. After ANY code edit, restart `sejel-bench` or
+  workers may serve a stale mix of old and new modules.
+- Production nginx now includes the `reopen`/`corrections` rewrites (applied 2026-11-27 from
+  `/tmp/opencode/production-nginx-shift-routes.diff`); the backup is `sejel.nginx.pre-promotion`.
+- Security gate is deliberately still pending: plaintext ports, no HTTPS, password policy/2FA,
+  and the live supervisor `emp@sejel.ly` still has no `sejel_station` binding.
 - UAT `:8008` is an unsupervised `nohup` process; it is not reboot-safe.
 - Production `:8004` and UAT `:8007` are plaintext; no HTTPS and no firewall hardening yet.
 - Old shipment physical tables (`tabDelivery`, `tabShipment Schedule`, `tabStock Entry`,

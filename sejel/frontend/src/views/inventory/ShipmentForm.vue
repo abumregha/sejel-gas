@@ -203,7 +203,6 @@ import api from '../../api'
 import friendlyError from '../../errors'
 import ConfirmDialog from '../../components/ConfirmDialog.vue'
 import { useToast } from '../../composables/useToast'
-import { useShipmentAccess } from '../../composables/useShipmentAccess'
 import { useAuthStore } from '../../stores/auth'
 import { useStationStore } from '../../stores/station'
 
@@ -219,7 +218,7 @@ const router = useRouter()
 const auth = useAuthStore()
 const stationStore = useStationStore()
 const { show } = useToast()
-const { access, load: loadAccess } = useShipmentAccess()
+const isCompanyRole = computed(() => auth.role === 'company' || auth.isAdmin)
 
 const editing = computed(() => !!route.params.id)
 const simpleMode = computed(() => route.path.startsWith('/simple'))
@@ -289,7 +288,7 @@ async function loadCompanySettings() {
 
 async function loadDeposits() {
   deposits.value = []
-  if (!access.value.is_company || !form.station) return
+  if (!isCompanyRole.value || !form.station) return
   try {
     const { data } = await api.get('/station-deposits/', {
       params: { station: form.station, limit_page_length: 0 },
@@ -323,7 +322,7 @@ function buildPayload() {
   if (form.status === 'received' && effectiveMeasured.value === null && confirmUnmeasured.value) {
     payload.confirm_unmeasured = 1
   }
-  if (access.value.is_company && form.deposit) {
+  if (isCompanyRole.value && form.deposit) {
     payload.deposit = form.deposit
     payload.unit_price = Number(form.unit_price)
   }
@@ -370,7 +369,6 @@ async function onAnomalyConfirm() {
 }
 
 onMounted(async () => {
-  await loadAccess()
   const [s, f] = await Promise.all([
     api.get('/stations/', { params: { limit_page_length: 0 } }),
     api.get('/fuel-types/', { params: { limit_page_length: 0 } }),

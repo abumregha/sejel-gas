@@ -144,7 +144,6 @@ import { ref, computed, onMounted, watch } from 'vue'
 import { useRouter, useRoute } from 'vue-router'
 import { useAuthStore } from '../stores/auth'
 import { useStationStore } from '../stores/station'
-import { useShipmentAccess } from '../composables/useShipmentAccess'
 import UxFeedbackWidget from '../components/UxFeedbackWidget.vue'
 import { useToast } from '../composables/useToast'
 
@@ -152,8 +151,6 @@ const { toast, dismiss } = useToast()
 
 const auth = useAuthStore()
 const stationStore = useStationStore()
-const { access: shipmentAccess, load: loadShipmentAccess } = useShipmentAccess()
-loadShipmentAccess()
 const router = useRouter()
 const route = useRoute()
 const sidebarOpen = ref(false)
@@ -264,7 +261,7 @@ const navGroups = computed(() => {
   return groups
     .map((g) => ({
       ...g,
-      items: g.items.filter((i) => can(i.roles) || (i.companyOnly && shipmentAccess.value.is_company)),
+      items: g.items.filter((i) => can(i.roles) || (i.companyOnly && auth.role === 'company')),
     }))
     .filter((g) => g.items.length)
 })

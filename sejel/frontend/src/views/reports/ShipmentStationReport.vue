@@ -34,7 +34,7 @@
             <td class="p-3">{{ r.invoice_number || r.manual_invoice_number || '—' }}</td>
             <td class="p-3 tabular-nums">{{ r.shipment_date }}</td>
             <td class="p-3 tabular-nums">{{ fmt(r.invoiced_qty) }}</td>
-            <td class="p-3">{{ r.status }}</td>
+            <td class="p-3">{{ statusLabel(r.status) }}</td>
           </tr>
           <tr v-if="!rows.length"><td colspan="4" class="p-6 text-center text-gray-400">لا توجد شحنات في هذا الشهر</td></tr>
         </tbody>
@@ -65,6 +65,9 @@ const rows = ref([])
 const totals = reactive({ count: 0, total_invoiced_qty: 0 })
 const error = ref('')
 const fmt = (v) => Number(v || 0).toLocaleString('en-US', { maximumFractionDigits: 2 })
+const statusLabel = (s) => ({
+  scheduled: 'مجدولة', in_transit: 'في الطريق', received: 'مستلمة', undelivered: 'غير مسلّمة',
+}[s] || s)
 const query = () => `?month=${month.value}&year=${year.value}&station=${stationStore.currentStation || ''}`
 
 async function load() {

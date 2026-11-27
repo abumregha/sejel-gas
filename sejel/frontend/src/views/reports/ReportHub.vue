@@ -16,15 +16,13 @@
 import { computed } from 'vue'
 import { useAuthStore } from '../../stores/auth'
 import { canSee } from '../../utils/roles'
-import { useShipmentAccess } from '../../composables/useShipmentAccess'
 
 // Reports triage: the sidebar used to carry all of these as 8 flat entries;
 // they now live behind this one hub. Routes are unchanged — direct URLs and
 // deep links keep working. Role gate is shared with the other hubs via
 // utils/roles.js — `owner` counts as manager-level everywhere.
 const auth = useAuthStore()
-const { access, load: loadAccess } = useShipmentAccess()
-loadAccess()
+const isCompanyRole = () => auth.role === 'company' || auth.isAdmin
 
 const REPORTS = [
   { to: '/reports/daily', icon: '📅', label: 'التقرير اليومي', desc: 'مبيعات وتحصيلات اليوم لكل مناوبة' },
@@ -38,7 +36,6 @@ const REPORTS = [
 ]
 
 const visible = computed(() => REPORTS.filter((r) =>
-  (canSee(auth.user, r.roles) || (r.companyOnly && (access.value.is_company || auth.isAdmin)))
-  && (!r.companyOnly || access.value.is_company || auth.isAdmin)
+  canSee(auth.user, r.roles) || (r.companyOnly && isCompanyRole())
 ))
 </script>

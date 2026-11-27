@@ -6,6 +6,8 @@
 
 > **Important:** the older `DOCUMENTATION.md` describes 26 DocTypes and a role/permission matrix that no longer matches the deployed system. Where they conflict, **this document reflects the live code and live `tabDocPerm` rows**. Section 8 lists the known drift explicitly.
 
+> **Stabilization update (2026-11-27):** production was promoted to the new code (`bench migrate` + production SPA build + `sejel-bench` restart + nginx `reopen`/`corrections` rewrites). `Sejel Company` now maps to its own SPA role and is **fail-closed** (unbound company user sees nothing). A fresh install was proven (`65/65` tests, then site dropped). UAT evidence run: **32/32 checks**. Security gate (ports/HTTPS/2FA/station bindings) is deliberately **still pending**. See `docs/SHIPMENT_REBUILD_STATUS.md` and `docs/DEPLOYMENT.md`.
+
 > **Phase 4 update (2026-11-27):** the shipments module was rebuilt end-to-end on `sejel_uat`. `Shipment` is now the single shipment DocType; `Shipment Schedule`, `Delivery`, `Stock Entry`, `Stock Entry Detail` and `Shortage Claim` were removed (metadata deleted; physical DB tables remain, empty, by Frappe convention). DocType count is **31**. New role `Sejel Company` carries permlevel-1 fields. See `docs/SHIPMENT_REBUILD_STATUS.md` for the full spec/decision/acceptance record. Shipment-related passages marked **historical** below describe the pre-rebuild system and are kept only for context.
 
 ---
@@ -89,7 +91,7 @@ Frappe bench  /home/frappe/bench
 
 - Source: `ROOT/sejel/frontend/src` (Vue 3, Vite, Pinia, axios).
 - Build: `npm run build` → `ROOT/sejel/staticfiles/vue/`; `frontend/build.sh` copies hashed assets into `API/../public/assets` (i.e. `sejel_app/public/assets`) and copies `index.html`.
-- Currently loaded entry: `index-Dqn4G7Ml.js` + `index-BlMLV8vC.css` (build of 2026-11-18, includes the role-gated hub chunks from commit `2f43465`).
+- Production entry (after Phase 0 promotion): `index-BkIkg-Nx.js` + `index-CVtgdbrx.css`. UAT is rebuilt separately into `/var/www/sejel-uat` by `build-uat.sh`; its hash changes per build.
 - 669 hashed chunks have accumulated in `staticfiles/vue/assets`; only the entry-referenced subset is live.
 
 ### 2.3 Request/authentication model
@@ -162,7 +164,7 @@ Telemetry: User ─< Client Error / Client Feedback
 
 | DocType | Fields | Controller behaviour | Links / notes |
 |---|---|---|---|
-| **Shift** | `shift_name` R, `station` R, `definition`, `employee`, `island`, `date` R, `start_time` R, `end_time`, `is_day_close` D:0, `status` D:scheduled (`scheduled/open/in_progress/submitted/reconciled/closed/cancelled/under_review`), `closed_by`, `closed_at`, `notes` | `validate()` locks fields by status (`submitted` → date/times; `closed` → all core fields), logs changes to Shift Correction Log. `close_shift()` requires `submitted`, deletes old Reconciliation + fuel summaries, validates prices, creates new Reconciliation. `reopen_shift()` only for `submitted`/`closed` and System Manager or role `Owner`; archives reconciliation. `refresh_reconciliation()` recomputes totals in place. `create_reconciliation()` + `_create_fuel_summaries()` | Status field, not docstatus; one Reconciliation per shift |
+| **Shift** | `shift_name` R, `station` R, `definition`, `employee`, `island`, `date` R, `start_time` R, `end_time`, `is_day_close` D:0, `status` D:scheduled (`scheduled/open/in_progress/submitted/reconciled/closed/cancelled/under_review`), `closed_by`, `closed_at`, `notes` | `validate()` locks fields by status (`submitted` → date/times; `closed` → all core fields), logs changes to Shift Correction Log. `close_shift()` requires `submitted`, deletes old Reconciliation + fuel summaries, validates prices, creates new Reconciliation. `reopen_shift()` only for `submitted`/`closed` and **System Manager only** (Phase 3 fix); archives reconciliation. `refresh_reconciliation()` recomputes totals in place. `create_reconciliation()` + `_create_fuel_summaries()` | Status field, not docstatus; one Reconciliation per shift |
 | **Meter Reading** | `shift` R, `meter` R, `attendant`, `start_reading` R, `end_reading`, `liters_sold` D:0, `is_opening`, `photo`, `exception_type` (reset/replacement/other/correction), `exception_authorized_by`, `notes`, `source` D:manual, `recorded_at` | `validate()`: opening baseline flag, `liters_sold = end − start` (0 for opening/start-only), **two-way continuity** by shift-day then recorded_at — mismatch with previous `end` or next `start` requires `exception_type` + `notes`; unexplained backwards counter throws, `reset/replacement` books `end_reading` as sold. `on_update()` recomputes `Meter.current_reading` from latest closed row. `on_trash()` writes a `Reading Deletion Log` and refreshes reconciliation | 288-line controller — the richest validation logic in the app |
 | **Tank Reading** | `tank` R, `reading_level` R, `reading_type` D:daily (opening/pre_delivery/post_delivery/daily/other), `recorded_at` R, `recorded_by`, `notes` | `validate()` defaults `recorded_by`; `on_update()` sets `Tank.current_level` and `last_reading_date` | Types feeding pre/post delivery math are entered manually |
 | **Tank Transfer** | `station` R, `from_tank` R, `to_tank` R, `fuel_type` R, `quantity` R, `reason`, `status` D:completed, `transfer_date` D:now | `validate()`: tanks differ, same station, same fuel (overwrites own fuel from source), positive quantity; on new rows only checks source level ≥ qty and destination has room. `after_insert()` applies `−qty/+qty` exactly once | `tank_transfer.js` exists |
@@ -212,6 +214,8 @@ The table below is retained for context only. `Shipment Schedule`, `Delivery`, `
 | **Client Feedback** 🆕 | `rating` (hard/ok/easy), `category`, `comment`, `page`, `user_agent`, `session_user`, `status`, `admin_notes` | Written by `UX.submit_feedback`; live: 0 rows |
 
 ### 3.7 Cross-DocType side-effect map
+
+> Rows mentioning `ShipmentSchedule`, `StockEntry` or `Delivery` are **historical** (those DocTypes were removed in Phase 4). Current shipment side effects are: `Shipment.validate()` computes measured shortage/gap, and deposit balance is computed by query (`get_deposit_balance`).
 
 | Trigger | Effect |
 |---|---|
@@ -447,7 +451,7 @@ Layout: `FE/layouts/SimpleLayout.vue` — minimal header, no sidebar, phone-widt
 
 ### 6.1 Roles
 
-30 roles exist on both sites (mostly Frappe stock roles). The only application-specific roles are:
+31 roles exist after adding `Sejel Company` (mostly Frappe stock roles). The application-specific roles are:
 
 - **Sejel Manager** (`sejel_manager`)
 - **Sejel Finance** (`sejel_finance`)
@@ -555,7 +559,7 @@ Report functions in `R` use raw `frappe.db.sql` with station scoping but **no `h
 
 **B7. [LIVE/CODE] Broken/fragile API contracts.**
 - SPA calls `POST /shifts/:id/reopen/` and `GET /shifts/:id/corrections/`, but `NG:227-250` has no rewrite for them (only `/close/`), so they fall through to generic detail parsing with `name = "<id>/reopen"`. The whitelisted functions (`V:763-778`) are only reachable via direct `/api/method/` calls.
-- `Shift.reopen_shift()` checks role `Owner`, which does not exist → only System Manager can reopen.
+- `Shift.reopen_shift()` was fixed in Phase 3: System Manager only, throws `PermissionError`; nginx routes for `reopen`/`corrections` now exist on both sites.
 - `POST /deliveries/` without `shipment_schedule` can raise `AttributeError` at `DT/delivery/delivery.py:12`; SPA works around it by sending `''` (`SIMPLE_MODE_REPORT.md:71`).
 - `POST /shifts/:id/close/` must be **bodyless** (Frappe form_dict quirk; query args ignored with a JSON body).
 - `GET /api/method/frappe.handler?cmd=` malformed public requests produce fresh 500s in UAT `tabError Log` (2026-11-27 13:00/13:03).
@@ -592,7 +596,7 @@ Report functions in `R` use raw `frappe.db.sql` with station scoping but **no `h
 
 | Older doc claim | Live reality |
 |---|---|
-| 26 DocTypes | **35** (9 new: Station Deposit, Stock Entry(+Detail), Shipment Schedule, Client Error, Client Feedback, Reading Deletion Log, Shift Correction Log, Tank Transfer) |
+| 26 DocTypes | **31** after Phase 4 cleanup (Shipment added; Shipment Schedule, Delivery, Stock Entry, Stock Entry Detail, Shortage Claim removed) |
 | Role `Sejel User` | Does not exist; live supervisor is `Sejel Supervisor` |
 | Role `Owner` in UserForm / reopen gate | Does not exist in backend role map |
 | Manager has CRUD everywhere | Delete is System Manager-only (except Voucher/POS) |

@@ -69,6 +69,8 @@ const readingDate = computed(() => {
   if (!d) return ''
   return new Date(d).toLocaleDateString('ar-LY-u-nu-latn', { day: 'numeric', month: 'short', year: 'numeric' })
 })
+// Raw date for the shipment link (readingDate above is only for display).
+const shipmentDate = computed(() => data.value?.meta?.date || '')
 
 // ---- data loading ----------------------------------------------------------
 async function load() {
@@ -273,7 +275,7 @@ const stationsNeedingWork = computed(() =>
                 <router-link to="/inventory/tank-readings" class="text-xs text-primary bg-primary/10 hover:bg-primary/20 px-2.5 py-1 rounded-lg transition font-medium">
                   + قراءة خزان
                 </router-link>
-                <router-link :to="`/inventory/shipments/create?type=delivery&station=${data.station?.id || ''}&date=${selectedDate}`" class="text-xs text-blue-700 bg-blue-50 hover:bg-blue-100 px-2.5 py-1 rounded-lg transition font-medium">
+                <router-link :to="`/inventory/shipments/create?station=${data.station?.id || ''}&date=${shipmentDate}`" class="text-xs text-blue-700 bg-blue-50 hover:bg-blue-100 px-2.5 py-1 rounded-lg transition font-medium">
                   + إضافة شحنة
                 </router-link>
               </div>

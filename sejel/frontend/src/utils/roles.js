@@ -1,12 +1,12 @@
 // Single source of truth for Simple Mode role decisions.
 //
-// The SPA role values (User.role) are: admin | manager | supervisor | finance,
-// plus the legacy `owner` value still selectable in UserForm. The role mismatch
+// The SPA role values (User.role) are: admin | manager | supervisor | finance |
+// company, plus the legacy `owner` value still selectable in UserForm. The role mismatch
 // fix (owner must get Manager-level access) is implemented here once and reused
 // by DefaultLayout, QuickActions, ShiftDayView and the landing router, instead
 // of every gate growing its own copy of the list.
 
-export const MANAGER_LEVEL_ROLES = ['admin', 'manager', 'owner', 'finance']
+export const MANAGER_LEVEL_ROLES = ['admin', 'manager', 'owner', 'finance', 'company']
 
 /**
  * Manager-level users (admin, owner, manager, finance, or Frappe is_staff).
