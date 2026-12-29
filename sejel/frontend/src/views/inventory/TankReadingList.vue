@@ -5,11 +5,11 @@
       <button @click="showAdd = !showAdd" class="bg-primary text-white px-4 py-2 rounded-xl text-sm">+ إضافة قراءة</button>
     </div>
     <form v-if="showAdd" @submit.prevent="saveReading" class="bg-white rounded-xl shadow-sm border p-4 mb-4 grid grid-cols-1 sm:grid-cols-4 gap-4">
-      <select v-model="newReading.tank" required class="border border-gray-300 rounded-lg px-3 py-2">
+      <select v-model="newReading.tank" aria-label="الخزان" required class="border border-gray-300 rounded-lg px-3 py-2">
         <option v-for="t in tanks" :key="t.name" :value="t.name">{{ t.tank_name }}</option>
       </select>
-      <input v-model="newReading.reading_level" type="number" step="0.001" placeholder="القراءة" required class="border border-gray-300 rounded-lg px-3 py-2" />
-      <select v-model="newReading.reading_type" class="border border-gray-300 rounded-lg px-3 py-2">
+      <input v-model="newReading.reading_level" type="number" step="0.001" placeholder="القراءة" aria-label="مستوى القراءة" required class="border border-gray-300 rounded-lg px-3 py-2" />
+      <select v-model="newReading.reading_type" aria-label="نوع القراءة" class="border border-gray-300 rounded-lg px-3 py-2">
         <option value="daily">يومية</option>
         <option value="opening">افتتاحية</option>
         <option value="pre_delivery">قبل التوريد</option>

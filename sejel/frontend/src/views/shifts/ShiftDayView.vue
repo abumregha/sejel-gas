@@ -6,8 +6,8 @@
         <p class="text-sm text-gray-500">كل مناوبات وقراءات اليوم في شاشة واحدة</p>
       </div>
       <div class="flex items-center gap-2 flex-wrap">
-        <input v-model="day" type="date" class="border border-gray-300 rounded-lg px-3 py-2" @change="load" />
-        <select v-if="canSwitch" v-model="stationSel" class="border border-gray-300 rounded-lg px-3 py-2 text-sm bg-white" @change="load">
+        <input v-model="day" type="date" aria-label="تاريخ اليوم" class="border border-gray-300 rounded-lg px-3 py-2" @change="load" />
+        <select v-if="canSwitch" v-model="stationSel" aria-label="المحطة" class="border border-gray-300 rounded-lg px-3 py-2 text-sm bg-white" @change="load">
           <option value="">جميع المحطات المعنية</option>
           <option v-for="s in stations" :key="s.id" :value="s.id">{{ s.name }}</option>
         </select>

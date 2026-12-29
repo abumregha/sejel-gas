@@ -2,7 +2,7 @@
   <div class="space-y-4">
     <div class="flex items-center justify-between">
       <h2 class="text-lg font-bold text-gray-800">قراءات المضخات</h2>
-      <span class="text-xs text-gray-500">{{ doneGuns }} / {{ totalGuns }} مكتملة</span>
+      <span class="text-sm text-gray-600">{{ doneGuns }} / {{ totalGuns }} مكتملة</span>
     </div>
 
     <div v-if="loading" class="text-sm text-gray-400 py-10 text-center">جارٍ التحميل…</div>
@@ -21,24 +21,24 @@
         <div class="flex items-center justify-between mb-3">
           <div class="flex items-center gap-2">
             <b>المسدس {{ g.letter }}</b>
-            <span class="text-xs text-gray-500">{{ g.mach.name }}</span>
-            <span class="text-[11px] bg-gray-100 text-gray-600 rounded-full px-2 py-0.5">{{ g.meter.fuel_type }}</span>
+            <span class="text-sm text-gray-600">{{ g.mach.name }}</span>
+            <span class="text-sm bg-gray-100 text-gray-700 rounded-full px-2 py-0.5">{{ g.meter.fuel_type }}</span>
           </div>
           <span v-if="g.saved" data-testid="simple-gun-saved"
-            class="text-[11px] bg-green-50 text-green-700 border border-green-200 rounded-full px-2 py-0.5">مسجلة</span>
+            class="text-sm bg-green-50 text-green-700 border border-green-200 rounded-full px-2 py-0.5">مسجلة</span>
         </div>
 
         <div class="grid grid-cols-2 gap-3">
           <div class="rounded-xl bg-gray-50 p-3 text-center">
-            <div class="text-[11px] text-gray-500 mb-1">القراءة السابقة</div>
+            <div class="text-sm text-gray-500 mb-1">القراءة السابقة</div>
             <b class="tabular-nums text-lg">{{ fmtNum(g.prev, 3) }}</b>
           </div>
           <div v-if="g.saved" class="rounded-xl bg-emerald-50 border border-emerald-200 p-3 text-center">
-            <div class="text-[11px] text-emerald-700 mb-1">المسجلة اليوم</div>
+            <div class="text-sm text-emerald-700 mb-1">المسجلة اليوم</div>
             <b class="tabular-nums text-lg text-emerald-800">{{ fmtNum(g.meter.reading.end_reading, 3) }}</b>
           </div>
           <label v-else class="rounded-xl bg-blue-50 border border-blue-200 p-3 text-center cursor-pointer">
-            <div class="text-[11px] text-blue-700 mb-1">القراءة الحالية</div>
+            <div class="text-sm text-blue-700 mb-1">القراءة الحالية</div>
             <input v-model.number="g.current" data-testid="simple-gun-input" type="number" min="0" step="0.001"
               inputmode="decimal" :disabled="dayClosed"
               class="w-full bg-transparent text-center text-xl font-bold tabular-nums focus:outline-none" />
@@ -49,12 +49,12 @@
              baseline and books 0 L (same backend rule as Manager Mode — the
              operator must see it before saving). -->
         <div v-if="!g.saved && isOpening(g)" data-testid="simple-gun-opening"
-          class="mt-2 text-[11px] bg-sky-50 text-sky-700 border border-sky-200 rounded-full px-2 py-0.5 inline-block">
+          class="mt-2 text-sm bg-sky-50 text-sky-700 border border-sky-200 rounded-full px-2 py-0.5 inline-block">
           قراءة افتتاحية — تُحفظ كخط أساس ولا تُحتسب مبيعات
         </div>
 
         <!-- Liters preview -->
-        <div v-if="!g.saved && litersOf(g) !== null && !isOpening(g)" class="text-xs text-gray-500 mt-2 text-center tabular-nums">
+        <div v-if="!g.saved && litersOf(g) !== null && !isOpening(g)" class="text-sm text-gray-600 mt-2 text-center tabular-nums">
           {{ fmtNum(litersOf(g), 3) }} لتر
         </div>
 
@@ -62,13 +62,19 @@
         <div v-if="!g.saved && needsException(g)" data-testid="simple-gun-exception"
           class="mt-3 rounded-xl bg-amber-50 border border-amber-200 p-3 space-y-2">
           <div class="text-xs text-amber-800">القراءة أقل من السابقة — اختر السبب:</div>
-          <select v-model="g.exceptionType" class="w-full border border-amber-300 rounded-lg px-3 py-2.5 text-sm bg-white">
-            <option value="reset">تصفير العداد</option>
-            <option value="replacement">استبدال العداد</option>
-            <option value="other">سبب آخر</option>
-          </select>
-          <input v-model="g.notes" type="text" placeholder="اكتب السبب هنا"
-            class="w-full border border-amber-300 rounded-lg px-3 py-2.5 text-sm" />
+          <label class="block">
+            <span class="text-sm text-amber-900">سبب الاستثناء</span>
+            <select v-model="g.exceptionType" class="w-full border border-amber-300 rounded-lg px-3 py-2.5 text-base bg-white mt-1">
+              <option value="reset">تصفير العداد</option>
+              <option value="replacement">استبدال العداد</option>
+              <option value="other">سبب آخر</option>
+            </select>
+          </label>
+          <label class="block">
+            <span class="text-sm text-amber-900">ملاحظات (اختياري)</span>
+            <input v-model="g.notes" type="text" placeholder="اكتب السبب هنا"
+              class="w-full border border-amber-300 rounded-lg px-3 py-2.5 text-base mt-1" />
+          </label>
         </div>
       </div>
 

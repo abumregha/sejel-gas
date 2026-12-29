@@ -6,10 +6,10 @@
         <p class="text-sm text-gray-500 mt-0.5" v-if="stationStore.currentStationName">المحطة: {{ stationStore.currentStationName }}</p>
       </div>
       <div class="flex flex-wrap items-center gap-2 sm:gap-3">
-        <select v-model="reportMonth" class="border border-gray-300 rounded-lg px-3 py-2">
+        <select v-model="reportMonth" aria-label="الشهر" class="border border-gray-300 rounded-lg px-3 py-2">
           <option v-for="m in months" :key="m.v" :value="m.v">{{ m.n }}</option>
         </select>
-        <input v-model="reportYear" type="number" class="border border-gray-300 rounded-lg px-3 py-2 w-24" />
+        <input v-model="reportYear" type="number" aria-label="السنة" class="border border-gray-300 rounded-lg px-3 py-2 w-24" />
         <button @click="loadReport" class="bg-primary text-white px-4 py-2 rounded-lg text-sm">عرض</button>
         <button @click="printReport" class="border border-gray-300 text-gray-700 px-4 py-2 rounded-lg text-sm hover:bg-gray-50 flex items-center gap-1.5">طباعة</button>
       </div>

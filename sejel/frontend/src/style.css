@@ -4,7 +4,11 @@
 
 /* ── Arabic RTL Base ───────────────────────────── */
 html { direction: rtl; font-family: 'Tajawal', 'Segoe UI', Tahoma, sans-serif; }
-body { @apply bg-gray-50 text-gray-800 m-0; }
+body { @apply bg-gray-50 text-gray-800 m-0 text-base; }
+
+/* Always-visible keyboard focus, including controls that remove Tailwind's
+   default outline. Essential for keyboard and low-vision users. */
+:focus-visible { outline: 3px solid #2563eb !important; outline-offset: 2px !important; }
 
 /* ── Custom scrollbar ──────────────────────────── */
 ::-webkit-scrollbar { width: 6px; height: 6px; }
@@ -14,7 +18,7 @@ body { @apply bg-gray-50 text-gray-800 m-0; }
 /* ── Sidebar ───────────────────────────────────── */
 .sidebar-link { @apply flex items-center gap-3 px-4 py-2.5 rounded-lg text-gray-300 hover:bg-white/10 hover:text-white transition-all text-sm; }
 .sidebar-link.active { @apply bg-white/15 text-white font-medium; }
-.sidebar-section-title { @apply text-xs text-gray-500 uppercase tracking-wider px-4 pt-4 pb-1; }
+.sidebar-section-title { @apply text-sm text-gray-300 tracking-wide px-4 pt-4 pb-1; }
 
 /* ── Card transitions ──────────────────────────── */
 .fade-enter-active, .fade-leave-active { transition: opacity 0.2s ease; }
@@ -30,7 +34,7 @@ body { @apply bg-gray-50 text-gray-800 m-0; }
 .data-table tr:hover td { @apply bg-gray-50; }
 
 /* ── Status badges ─────────────────────────────── */
-.badge { @apply inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium; }
+.badge { @apply inline-flex items-center px-2.5 py-0.5 rounded-full text-sm font-medium; }
 .badge-green { @apply bg-green-100 text-green-800; }
 .badge-yellow { @apply bg-yellow-100 text-yellow-800; }
 .badge-red { @apply bg-red-100 text-red-800; }
@@ -47,8 +51,8 @@ body { @apply bg-gray-50 text-gray-800 m-0; }
 .tank-bar-fill { @apply h-full rounded-full transition-all duration-500; }
 
 /* ── Mobile bottom nav ─────────────────────────── */
-.bottom-nav-item { @apply flex flex-col items-center justify-center gap-0.5 text-xs text-gray-400 h-16; }
-.bottom-nav-item.active { @apply text-blue-600; }
+.bottom-nav-item { @apply flex flex-col items-center justify-center gap-0.5 text-sm text-gray-600 h-16; }
+.bottom-nav-item.active { @apply text-blue-700 font-bold; }
 
 /* ── Bounded table scroller ────────────────────── */
 /* A wide table must scroll INSIDE its own box, never widen the page. */

@@ -21,7 +21,7 @@ const emit = defineEmits(['open-island', 'open-machine', 'open-meter'])
         <span class="text-gray-400"><Icon name="island" :size="17" /></span>
         {{ island.name }}
       </button>
-      <span class="text-[11px] text-gray-400">{{ island.machines.length }} مضخة · {{ island.machines.reduce((a, m) => a + m.meters.length, 0) }} عداد</span>
+      <span class="text-sm text-gray-600">{{ island.machines.length }} مضخة · {{ island.machines.reduce((a, m) => a + m.meters.length, 0) }} عداد</span>
     </div>
     <div class="flex flex-wrap gap-2">
       <MachineCard
@@ -31,7 +31,7 @@ const emit = defineEmits(['open-island', 'open-machine', 'open-meter'])
         @open-machine="(x) => emit('open-machine', x)"
         @open-meter="(x) => emit('open-meter', x)"
       />
-      <div v-if="!island.machines.length" class="text-xs text-gray-400 py-3">لا توجد مضخات في هذه الجزيرة</div>
+      <div v-if="!island.machines.length" class="text-sm text-gray-600 py-3">لا توجد مضخات في هذه الجزيرة</div>
     </div>
   </div>
 </template>

@@ -6,7 +6,7 @@
         <p class="text-sm text-gray-500 mt-0.5" v-if="stationStore.currentStationName">المحطة: {{ stationStore.currentStationName }}</p>
       </div>
       <div class="flex flex-wrap items-center gap-2 sm:gap-3">
-        <input v-model="reportDate" type="date" class="border border-gray-300 rounded-lg px-4 py-2" />
+        <input v-model="reportDate" type="date" aria-label="تاريخ التقرير" class="border border-gray-300 rounded-lg px-4 py-2" />
         <button @click="loadReport" class="bg-primary text-white px-4 py-2 rounded-lg text-sm">عرض</button>
         <button @click="printReport" class="bg-gray-100 text-gray-700 px-4 py-2 rounded-lg text-sm">🖨️ طباعة</button>
       </div>

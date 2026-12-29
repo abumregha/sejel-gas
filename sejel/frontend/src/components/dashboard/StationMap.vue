@@ -21,7 +21,7 @@ const emit = defineEmits(['open-island', 'open-machine', 'open-meter'])
       @open-machine="(x) => emit('open-machine', x)"
       @open-meter="(x) => emit('open-meter', x)"
     />
-    <div v-if="!islands.length" class="text-sm text-gray-400 bg-white rounded-xl border border-dashed border-gray-200 p-8 text-center">
+    <div v-if="!islands.length" class="text-sm text-gray-600 bg-white rounded-xl border border-dashed border-gray-200 p-8 text-center">
       لا توجد جزر معرّفة لهذه المحطة بعد
     </div>
   </div>

@@ -7,7 +7,6 @@
         'fixed top-0 right-0 h-full bg-gray-900 text-white z-40 transition-all duration-300 overflow-y-auto overflow-x-hidden',
         sidebarOpen ? 'w-64' : 'w-0 lg:w-64 invisible lg:visible'
       ]"
-      :aria-hidden="!sidebarOpen ? 'true' : 'false'"
     >
       <div class="p-2">
         <!-- Logo -->
@@ -26,6 +25,7 @@
             <select
               v-model="selectedStation"
               @change="onStationChange"
+              aria-label="المحطة الحالية"
               class="w-full bg-gray-800 border border-gray-700 text-white rounded-xl px-3 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-primary/50"
             >
               <option value="" disabled>اختر المحطة...</option>
@@ -37,7 +37,7 @@
           </div>
         </div>
         <!-- Nav links (grouped + role-filtered, Q1/Q3) — icons AND labels always visible -->
-        <nav class="space-y-1">
+        <nav class="space-y-1" aria-label="القائمة الرئيسية">
           <template v-for="(group, gi) in navGroups" :key="gi">
             <div v-if="group.title" class="sidebar-section-title">{{ group.title }}</div>
             <router-link v-for="item in group.items" :key="item.to" :to="item.to"
@@ -117,6 +117,8 @@
          the redirect that follows a successful save. -->
     <Transition name="toast">
       <div v-if="toast.visible" data-testid="global-toast"
+        :role="toast.type === 'error' ? 'alert' : 'status'"
+        :aria-live="toast.type === 'error' ? 'assertive' : 'polite'"
         class="fixed top-4 left-1/2 -translate-x-1/2 z-50 px-5 py-3 rounded-xl shadow-lg text-sm font-medium flex items-center gap-2 border"
         :class="toast.type === 'error'
           ? 'bg-red-50 text-red-700 border-red-200'
@@ -183,7 +185,7 @@ const onNavClick = () => {
 }
 
 const roleLabel = computed(() => {
-  const labels = { admin: 'مدير النظام', owner: 'مالك', supervisor: 'مشرف', finance: 'مالي' }
+  const labels = { admin: 'مدير النظام', owner: 'مالك', supervisor: 'مشرف', finance: 'مالي', company: 'شركة التوريد' }
   return labels[auth.role] || auth.role
 })
 
@@ -245,6 +247,7 @@ const navGroups = computed(() => {
         // Triage: one hub instead of 8 sidebar entries. Gaps stays here —
         // it is an operational check, not a periodic report.
         { to: '/reports', icon: '📊', label: 'التقارير' },
+        { to: '/reports/deposit-balance', icon: '💳', label: 'رصيد الودائع', roles: ['admin'], companyOnly: true },
         { to: '/shifts/gaps', icon: '🔍', label: 'فجوات العدادات', roles: ['admin', 'manager', 'supervisor'] },
       ],
     },

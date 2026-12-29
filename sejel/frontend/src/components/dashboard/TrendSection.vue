@@ -66,7 +66,7 @@ const series = computed(() => {
         <HelpTip text="مبيعات وتحصيل وفروق المطابقة لآخر 14 يوماً حسب التسويات المغلقة. الأيام بدون تسوية تظهر صفراً." />
       </h2>
       <LineChart v-if="trend.has_data" :labels="trend.labels" :series="series" />
-      <div v-else class="bg-white rounded-xl border border-dashed border-gray-200 p-8 text-center text-sm text-gray-400">
+      <div v-else class="bg-white rounded-xl border border-dashed border-gray-200 p-8 text-center text-sm text-gray-600">
         لا توجد تسويات مغلقة في آخر 14 يوماً — سيظهر المخطط تلقائياً بعد أول إقفال مناوبة
       </div>
     </div>

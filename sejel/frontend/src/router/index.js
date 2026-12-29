@@ -124,6 +124,7 @@ const routes = [
       { path: 'reports/monthly', name: 'report-monthly', component: () => import('../views/reports/MonthlyReport.vue') },
       { path: 'reports/inventory', name: 'report-inventory', component: () => import('../views/reports/InventoryReport.vue') },
       { path: 'reports/balance', name: 'report-balance', component: () => import('../views/reports/BalanceReport.vue'), meta: { roles: ['admin', 'company', 'owner'] } },
+      { path: 'reports/deposit-balance', name: 'report-deposit-balance', component: () => import('../views/reports/BalanceRecordView.vue'), meta: { roles: ['admin', 'company', 'owner'] } },
       { path: 'reports/shipments-monthly-station', name: 'report-shipments-station', component: () => import('../views/reports/ShipmentStationReport.vue'), meta: { roles: ['admin', 'manager', 'finance', 'supervisor', 'company', 'owner'] } },
       { path: 'reports/shipments-monthly-company', name: 'report-shipments-company', component: () => import('../views/reports/ShipmentCompanyReport.vue'), meta: { roles: ['admin', 'company', 'owner'] } },
       { path: 'reports/shipments-anomalies', name: 'report-shipments-anomalies', component: () => import('../views/reports/ShipmentAnomaliesReport.vue'), meta: { roles: ['admin', 'company', 'owner'] } },

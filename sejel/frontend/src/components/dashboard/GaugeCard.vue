@@ -22,7 +22,7 @@ const dashOffset = computed(() => CIRC * (1 - pct.value / 100))
 
 <template>
   <div class="bg-white rounded-xl border border-gray-100 shadow-sm p-4 flex flex-col items-center">
-    <div class="text-xs text-gray-500 mb-1">{{ label }}</div>
+    <div class="text-sm text-gray-600 mb-1">{{ label }}</div>
     <svg viewBox="0 0 140 82" class="w-full max-w-[190px]" role="img" :aria-label="`${label} ${value}${unit}`">
       <!-- track -->
       <path d="M 16 74 A 54 54 0 0 1 124 74" fill="none" stroke="#e5e7eb" stroke-width="11" stroke-linecap="round" />
@@ -37,6 +37,6 @@ const dashOffset = computed(() => CIRC * (1 - pct.value / 100))
         {{ pct.toLocaleString('en-US', { maximumFractionDigits: 1 }) }}{{ unit }}
       </text>
     </svg>
-    <div v-if="caption" class="text-[11px] text-gray-400 mt-1 text-center">{{ caption }}</div>
+    <div v-if="caption" class="text-sm text-gray-600 mt-1 text-center">{{ caption }}</div>
   </div>
 </template>

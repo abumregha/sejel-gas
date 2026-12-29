@@ -173,7 +173,7 @@ const stationsNeedingWork = computed(() =>
           {{ isAggregate ? 'لوحة إدارة المحطات' : data?.station?.name || '...' }}
         </h1>
         <p v-if="!isAggregate && data?.station?.address" class="text-sm text-gray-500 mt-0.5">{{ data.station.address }}</p>
-        <p v-if="!isAggregate && data" class="text-xs text-gray-400 mt-0.5">آخر تحديث: {{ fmtTime(data.meta?.generated_at) }}</p>
+        <p v-if="!isAggregate && data" class="text-sm text-gray-600 mt-0.5">آخر تحديث: {{ fmtTime(data.meta?.generated_at) }}</p>
       </div>
 
       <div class="flex items-center gap-2">
@@ -189,7 +189,7 @@ const stationsNeedingWork = computed(() =>
           <Icon name="download" :size="16" />
           <span class="hidden md:inline">تصدير Excel</span>
         </a>
-        <button class="p-2 rounded-lg border border-gray-200 hover:bg-gray-50 text-gray-500" title="تحديث" @click="load">
+        <button class="p-2 rounded-lg border border-gray-200 hover:bg-gray-50 text-gray-700" aria-label="تحديث" title="تحديث" @click="load">
           <Icon name="refresh" :size="16" :class="{ 'animate-spin': loading }" />
         </button>
         <span v-if="stationStore.currentStationName" class="text-xs bg-blue-50 text-blue-700 border border-blue-200 rounded-lg px-3 py-2">
@@ -199,7 +199,7 @@ const stationsNeedingWork = computed(() =>
     </div>
 
     <!-- loading / error -->
-    <div v-if="loading && !data" data-testid="dashboard-loading" class="text-center text-gray-400 py-20">جارٍ التحميل…</div>
+    <div v-if="loading && !data" data-testid="dashboard-loading" class="text-center text-gray-600 py-20">جارٍ التحميل…</div>
     <div v-else-if="error" data-testid="dashboard-error" class="bg-red-50 border border-red-200 text-red-700 rounded-xl p-4 text-sm">{{ error }}</div>
     <div v-else-if="!selected" class="text-center text-gray-500 py-20">
       اختر محطة من القائمة الجانبية لعرض بياناتها.
@@ -237,7 +237,7 @@ const stationsNeedingWork = computed(() =>
           <div class="font-bold text-sm" :class="data.readings_status.pending === 0 ? 'text-green-700' : 'text-amber-700'">
             قراءات اليوم — {{ data.readings_status.done }} / {{ data.readings_status.total }} مكتملة
           </div>
-          <div class="text-xs text-gray-500">
+          <div class="text-sm text-gray-600">
             {{ data.readings_status.pending === 0
               ? 'جميع قراءات المسدسات مسجلة لهذا اليوم'
               : 'تبقي ' + countReadings(data.readings_status.pending) + ' اليوم — انقر لإدخال القراءات' }}
@@ -269,10 +269,10 @@ const stationsNeedingWork = computed(() =>
             <div class="flex items-center justify-between mb-3">
               <h2 class="font-bold flex items-center gap-2">
                 <Icon name="tank" :size="18" class="text-gray-500" /> الخزانات
-                <span class="text-xs font-normal text-gray-400">إجمالي المخزون {{ fmtNum(data.summary?.current_volume) }} / {{ fmtNum(data.summary?.total_capacity) }} لتر</span>
+                <span class="text-sm font-normal text-gray-600">إجمالي المخزون {{ fmtNum(data.summary?.current_volume) }} / {{ fmtNum(data.summary?.total_capacity) }} لتر</span>
               </h2>
               <div class="flex items-center gap-2">
-                <router-link to="/inventory/tank-readings" class="text-xs text-primary bg-primary/10 hover:bg-primary/20 px-2.5 py-1 rounded-lg transition font-medium">
+                <router-link to="/inventory/tank-readings" class="text-sm text-blue-800 bg-blue-100 hover:bg-blue-200 px-2.5 py-1 rounded-lg transition font-medium">
                   + قراءة خزان
                 </router-link>
                 <router-link :to="`/inventory/shipments/create?station=${data.station?.id || ''}&date=${shipmentDate}`" class="text-xs text-blue-700 bg-blue-50 hover:bg-blue-100 px-2.5 py-1 rounded-lg transition font-medium">
@@ -290,7 +290,7 @@ const stationsNeedingWork = computed(() =>
                   </div>
                   <div>
                     <div class="font-bold text-sm">إجمالي سعة وتوفر الوقود بالخزانات</div>
-                    <div class="text-xs text-gray-400">{{ fmtNum(data.summary?.current_volume) }} من إجمالي {{ fmtNum(data.summary?.total_capacity) }} لتر</div>
+                    <div class="text-sm text-gray-600">{{ fmtNum(data.summary?.current_volume) }} من إجمالي {{ fmtNum(data.summary?.total_capacity) }} لتر</div>
                   </div>
                 </div>
                 <div class="flex items-center gap-2 text-xs">
@@ -309,7 +309,7 @@ const stationsNeedingWork = computed(() =>
 
             <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
               <TankCard v-for="t in data.tanks" :key="t.id" :tank="t" @open="(p) => openDrawer('tank', p)" />
-              <div v-if="!data.tanks.length" class="text-sm text-gray-400 bg-white rounded-xl border border-dashed border-gray-200 p-8 text-center sm:col-span-2">
+              <div v-if="!data.tanks.length" class="text-sm text-gray-600 bg-white rounded-xl border border-dashed border-gray-200 p-8 text-center sm:col-span-2">
                 لا توجد خزانات معرّفة
               </div>
             </div>
@@ -328,7 +328,7 @@ const stationsNeedingWork = computed(() =>
             <div class="bg-white rounded-xl border border-gray-100 shadow-sm overflow-x-auto">
               <table class="w-full text-sm min-w-[760px]">
                 <thead>
-                  <tr class="text-xs text-gray-500 text-right border-b border-gray-100">
+                  <tr class="text-sm text-gray-600 text-right border-b border-gray-100">
                     <th class="py-2.5 px-3 font-medium">التاريخ</th>
                     <th class="font-medium">رقم المضخة</th>
                     <th class="font-medium">المسدس</th>

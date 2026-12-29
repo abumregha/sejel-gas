@@ -6,12 +6,40 @@
   -->
   <section class="mb-6 space-y-4" data-testid="today-panel">
 
+    <!-- ---------- 0. deposit balance indicator (company/admin only) ---------- -->
+    <!-- Backend computes every amount; shown as one big plain number with an
+         icon and a link to the chronological balance record. -->
+    <router-link v-if="depositBalance?.enabled" to="/reports/deposit-balance"
+      class="block bg-white rounded-2xl border-2 shadow-sm p-4 sm:p-5 hover:shadow-md transition-shadow"
+      :class="depositBalance.balance < 0 ? 'border-red-300' : 'border-emerald-300'"
+      data-testid="deposit-balance-card">
+      <div class="flex items-start gap-3">
+        <span class="w-12 h-12 rounded-xl flex items-center justify-center shrink-0"
+          :class="depositBalance.balance < 0 ? 'bg-red-100 text-red-700' : 'bg-emerald-100 text-emerald-700'">
+          <Icon name="wallet" :size="26" />
+        </span>
+        <div class="min-w-0 flex-1">
+          <div class="text-base font-bold text-gray-800">رصيد الوديعة المتبقي</div>
+          <div class="text-3xl font-bold tabular-nums mt-1"
+            :class="depositBalance.balance < 0 ? 'text-red-700' : 'text-emerald-800'">
+            {{ money(depositBalance.balance) }}
+          </div>
+          <div v-if="depositBalance.last_arrival" class="text-sm text-gray-700 mt-2 flex items-center gap-2">
+            <Icon name="truck" :size="18" class="text-red-600 shrink-0" />
+            آخر خصم عند الاستلام: {{ money(depositBalance.last_arrival.amount) }} ({{ depositBalance.last_arrival.date }})
+          </div>
+          <div v-else class="text-sm text-gray-600 mt-2">لم تُخصم أي شحنة مستلمة بعد</div>
+        </div>
+        <span class="text-sm font-bold text-blue-800 bg-blue-100 rounded-lg px-3 py-2 shrink-0">عرض السجل</span>
+      </div>
+    </router-link>
+
     <!-- ---------- 1. today's cycle + the one primary action ---------- -->
     <div class="bg-white rounded-2xl shadow-sm border border-gray-200 overflow-hidden">
       <div class="p-4 sm:p-5 bg-gradient-to-l from-primary/10 to-transparent border-b border-gray-100">
         <div class="flex flex-wrap items-start justify-between gap-4">
           <div>
-            <p class="text-xs text-gray-500 mb-1">دورة اليوم</p>
+            <p class="text-sm text-gray-600 mb-1">دورة اليوم</p>
             <h2 class="text-2xl font-bold tabular-nums flex items-center gap-2">
               <Icon name="clock" :size="22" class="text-primary" />
               <span v-if="cycleTime">{{ cycleTime }} ← {{ cycleTime }}</span>
@@ -26,17 +54,17 @@
               {{ readingDate }} · الحالة:
               <span class="font-semibold" :class="dayTone">{{ dayStatusLabel }}</span>
             </p>
-            <p v-if="!cycleTime" class="text-xs text-amber-700 mt-1">
+            <p v-if="!cycleTime" class="text-sm text-amber-800 mt-1">
               اضبطه من صفحة تعديل المحطة — بدونه تعمل الدورة على 23:00 بشكل مؤقت.
             </p>
           </div>
 
           <div class="text-center">
-            <div class="text-3xl font-bold tabular-nums" :class="pending ? 'text-amber-600' : 'text-green-600'"
+            <div class="text-3xl font-bold tabular-nums" :class="pending ? 'text-amber-700' : 'text-green-700'"
               data-testid="today-progress">
               {{ status.done }}<span class="text-lg text-gray-400">/</span>{{ status.total }}
             </div>
-            <div class="text-xs text-gray-500">مكتملة</div>
+            <div class="text-sm text-gray-600">مكتملة</div>
             <div v-if="pending" class="text-sm font-semibold text-amber-700 mt-1" data-testid="today-pending">
               تبقي {{ pendingLabel }} اليوم
             </div>
@@ -59,7 +87,7 @@
       <div class="p-4 sm:p-5">
         <div class="flex items-center justify-between mb-3">
           <h3 class="font-bold text-gray-800">حالة المسدسات</h3>
-          <span class="text-xs text-gray-500">اضغط على أي مسدس لإدخال قراءته</span>
+          <span class="text-sm text-gray-600">اضغط على أي مسدس لإدخال قراءته</span>
         </div>
 
         <div v-if="!islands.length" class="text-sm text-gray-500 py-4">
@@ -71,7 +99,7 @@
           <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
             <div v-for="mach in isl.machines" :key="mach.id"
               class="border border-gray-200 rounded-xl p-3 bg-gray-50/60">
-              <div class="text-xs text-gray-500 mb-2">{{ mach.name }}</div>
+              <div class="text-sm text-gray-600 mb-2">{{ mach.name }}</div>
               <router-link
                 v-for="(m, i) in mach.meters"
                 :key="m.id"
@@ -80,9 +108,9 @@
                 data-testid="gun-row">
                 <span class="flex items-center gap-2 min-w-0">
                   <span class="font-semibold text-sm">المسدس {{ letter(i) }}</span>
-                  <span class="text-xs text-gray-400 truncate">{{ m.meter_code }}</span>
+                  <span class="text-sm text-gray-600 truncate">{{ m.meter_code }}</span>
                 </span>
-                <span class="text-xs font-semibold rounded-full px-2 py-1 whitespace-nowrap"
+                <span class="text-sm font-semibold rounded-full px-2 py-1 whitespace-nowrap"
                   :class="gunTone(m)">{{ gunLabel(m) }}</span>
               </router-link>
             </div>
@@ -113,37 +141,37 @@
       <h3 class="font-bold text-gray-800 mb-3">النتيجة المالية لليوم</h3>
       <div class="grid grid-cols-2 sm:grid-cols-4 gap-3">
         <div class="bg-gray-50 rounded-xl p-3">
-          <div class="text-xs text-gray-500">المبيعات المتوقعة</div>
+          <div class="text-sm text-gray-600">المبيعات المتوقعة</div>
           <div class="font-bold tabular-nums text-lg">{{ money(kpis.expected_sales) }}</div>
         </div>
         <div class="bg-gray-50 rounded-xl p-3">
-          <div class="text-xs text-gray-500">إجمالي التحصيل</div>
+          <div class="text-sm text-gray-600">إجمالي التحصيل</div>
           <div class="font-bold tabular-nums text-lg">{{ money(kpis.total_collection) }}</div>
         </div>
         <div class="bg-gray-50 rounded-xl p-3">
-          <div class="text-xs text-gray-500">النقد</div>
+          <div class="text-sm text-gray-600">النقد</div>
           <div class="font-bold tabular-nums text-lg">{{ money(kpis.total_cash) }}</div>
         </div>
         <div class="bg-gray-50 rounded-xl p-3">
-          <div class="text-xs text-gray-500">القسائم + الدفع الإلكتروني</div>
+          <div class="text-sm text-gray-600">القسائم + الدفع الإلكتروني</div>
           <div class="font-bold tabular-nums text-lg">{{ money(num(kpis.total_vouchers) + num(kpis.total_pos)) }}</div>
         </div>
         <div class="bg-gray-50 rounded-xl p-3 col-span-2 sm:col-span-2">
-          <div class="text-xs text-gray-500">الفرق</div>
+          <div class="text-sm text-gray-600">الفرق</div>
           <div class="font-bold tabular-nums text-lg" :class="diffTone">{{ signed(kpis.difference) }}</div>
         </div>
         <div class="bg-gray-50 rounded-xl p-3 col-span-2 sm:col-span-2">
-          <div class="text-xs text-gray-500">صافي النقد</div>
+          <div class="text-sm text-gray-600">صافي النقد</div>
           <div class="font-bold tabular-nums text-lg">{{ money(kpis.net_cash) }}</div>
         </div>
         <div class="bg-gray-50 rounded-xl p-3 col-span-2">
-          <div class="text-xs text-gray-500">اللترات المباعة</div>
+          <div class="text-sm text-gray-600">اللترات المباعة</div>
           <div class="font-bold tabular-nums text-lg">{{ num(kpis.total_liters) }} لتر</div>
         </div>
         <div class="bg-gray-50 rounded-xl p-3 col-span-2">
-          <div class="text-xs text-gray-500">الوقود المتوفر في الخزانات</div>
+          <div class="text-sm text-gray-600">الوقود المتوفر في الخزانات</div>
           <div class="font-bold tabular-nums text-lg">{{ num(summary.current_volume) }} لتر</div>
-          <div v-if="summary.tanks_count" class="text-xs text-gray-500">{{ summary.tanks_count }} خزانات</div>
+          <div v-if="summary.tanks_count" class="text-sm text-gray-600">{{ summary.tanks_count }} خزانات</div>
         </div>
       </div>
     </div>
@@ -180,6 +208,7 @@ const cycleTime = computed(() => (props.data?.station?.day_close_time || '').sli
 const islands = computed(() => props.data?.islands || [])
 const kpis = computed(() => props.data?.kpis || {})
 const summary = computed(() => props.data?.summary || {})
+const depositBalance = computed(() => props.data?.deposit_balance || null)
 const status = computed(() => props.data?.readings_status || { total: 0, done: 0, exceptions: 0 })
 const pending = computed(() => Number(status.value.pending || 0))
 // «تبقي 1 قراءات اليوم» was grammatically wrong and read as a glitch on the
@@ -288,6 +317,6 @@ const diffTone = computed(() => {
   const t = kpis.value.difference_type
   if (t === 'shortage') return 'text-red-600'
   if (t === 'surplus') return 'text-amber-600'
-  return 'text-green-600'
+  return 'text-green-700'
 })
 </script>

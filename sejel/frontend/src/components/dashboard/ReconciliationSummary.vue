@@ -49,7 +49,7 @@ const diffStyle = computed(() => {
           <b class="tabular-nums">{{ fmtMoney(kpis.expected_sales) }}</b>
         </div>
         <div class="border-t border-dashed border-gray-100 pt-2.5 space-y-2">
-          <div class="text-[11px] text-gray-400 font-medium">التحصيل</div>
+          <div class="text-sm text-gray-600 font-medium">التحصيل</div>
           <div class="flex items-center justify-between">
             <span class="text-gray-500 flex items-center gap-1.5 pr-3"><Icon name="banknote" :size="14" /> نقدي</span>
             <b class="tabular-nums">{{ fmtMoney(kpis.total_cash) }}</b>
@@ -68,7 +68,7 @@ const diffStyle = computed(() => {
           </div>
         </div>
         <div class="border-t border-dashed border-gray-100 pt-2.5 space-y-2">
-          <div class="text-[11px] text-gray-400 font-medium">المركز النقدي</div>
+          <div class="text-sm text-gray-600 font-medium">المركز النقدي</div>
           <div class="flex items-center justify-between">
             <span class="text-gray-500 flex items-center gap-1.5"><Icon name="wallet" :size="14" /> المصروفات</span>
             <b class="tabular-nums">{{ fmtMoney(kpis.total_expenses) }}</b>
@@ -80,7 +80,7 @@ const diffStyle = computed(() => {
         </div>
       </div>
     </template>
-    <div v-else class="text-sm text-gray-400 py-6 text-center">
+    <div v-else class="text-sm text-gray-600 py-6 text-center">
       لا توجد مطابقة مسجلة بعد — تُعرض الأرقام فور إقفال المناوبة
     </div>
   </div>

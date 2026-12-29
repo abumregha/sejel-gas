@@ -9,6 +9,7 @@ Current as of **2026-11-27** (shipment rebuild + stabilization complete, securit
 | `CURRENT_SYSTEM_DOCUMENTATION.md` | As-built architecture, DocTypes, data flows, screens, roles, permissions, known issues. Contains a Phase 4 + stabilization banner; historical sections are marked. |
 | `SHIPMENT_REBUILD_STATUS.md` | The shipment rebuild spec, owner decisions, phase status, acceptance tests, evidence artifacts. |
 | `DEPLOYMENT.md` | One bench / shared code, two sites, promotion checklist, rollback, mandatory restart after code changes. |
+| `DEPOSIT_BALANCE_RECORD.md` | Deposit-balance indicator + record, nginx requirement, a11y/readability pass (2026-12-29). |
 
 ## Historical / evidence (read with the banner in mind)
 

@@ -28,7 +28,7 @@ const router = useRouter()
       >
         <span class="flex items-center gap-2 min-w-0">
           <b class="truncate">{{ s.name }}</b>
-          <span class="text-gray-400 text-xs">{{ s.start_time }}–{{ s.end_time }}</span>
+          <span class="text-gray-600 text-sm">{{ s.start_time }}–{{ s.end_time }}</span>
         </span>
         <span class="flex items-center gap-2 shrink-0">
           <span v-if="s.employee" class="text-xs text-gray-500 hidden sm:inline">{{ s.employee }}</span>
@@ -38,6 +38,6 @@ const router = useRouter()
         </span>
       </button>
     </div>
-    <div v-else class="text-sm text-gray-400 py-4 text-center">لا توجد مناوبات اليوم</div>
+    <div v-else class="text-sm text-gray-600 py-4 text-center">لا توجد مناوبات اليوم</div>
   </div>
 </template>

@@ -33,12 +33,12 @@ function fmt(v) {
       <Icon :name="icon" :size="20" />
     </div>
     <div class="min-w-0">
-      <div class="text-xs text-gray-500 mb-0.5 flex items-center gap-1">
+      <div class="text-sm text-gray-600 mb-0.5 flex items-center gap-1">
         {{ label }}
         <HelpTip v-if="help" :text="help" />
       </div>
-      <div class="font-bold text-lg leading-tight tabular-nums">{{ fmt(value) }}</div>
-      <div v-if="hint" class="text-[11px] text-gray-400 mt-0.5">{{ hint }}</div>
+      <div class="font-bold text-xl leading-tight tabular-nums">{{ fmt(value) }}</div>
+      <div v-if="hint" class="text-sm text-gray-600 mt-0.5">{{ hint }}</div>
     </div>
   </div>
 </template>

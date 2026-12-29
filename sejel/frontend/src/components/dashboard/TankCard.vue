@@ -53,7 +53,7 @@ function fmt(n) {
         :style="{ width: Math.min(100, tank.percent || 0) + '%' }"
       />
     </div>
-    <div class="flex items-center justify-between mt-1.5 text-[11px] text-gray-400">
+    <div class="flex items-center justify-between mt-1.5 text-sm text-gray-600">
       <span class="tabular-nums">{{ (tank.percent ?? 0).toFixed(1) }}%</span>
       <span v-if="tank.unit_price != null" class="tabular-nums">سعر البيع: {{ tank.unit_price.toLocaleString('en-US') }} د.ل</span>
     </div>

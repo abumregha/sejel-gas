@@ -4,10 +4,10 @@
     <div class="no-print flex flex-wrap items-center justify-between gap-3 mb-6">
       <h2 class="text-xl font-bold">التقرير الشهري</h2>
       <div class="flex items-center gap-3">
-        <select v-model="reportMonth" class="border border-gray-300 rounded-lg px-3 py-2">
+        <select v-model="reportMonth" aria-label="الشهر" class="border border-gray-300 rounded-lg px-3 py-2">
           <option v-for="m in months" :key="m.v" :value="m.v">{{ m.n }}</option>
         </select>
-        <input v-model="reportYear" type="number" class="border border-gray-300 rounded-lg px-3 py-2 w-24" />
+        <input v-model="reportYear" type="number" aria-label="السنة" class="border border-gray-300 rounded-lg px-3 py-2 w-24" />
         <button @click="loadReport" class="bg-primary text-white px-4 py-2 rounded-lg text-sm">عرض</button>
         <button @click="printReport" class="border border-gray-300 text-gray-700 px-4 py-2 rounded-lg text-sm hover:bg-gray-50 flex items-center gap-1.5">
           <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">

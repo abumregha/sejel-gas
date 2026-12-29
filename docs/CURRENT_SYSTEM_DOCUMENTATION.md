@@ -8,6 +8,8 @@
 
 > **Stabilization update (2026-11-27):** production was promoted to the new code (`bench migrate` + production SPA build + `sejel-bench` restart + nginx `reopen`/`corrections` rewrites). `Sejel Company` now maps to its own SPA role and is **fail-closed** (unbound company user sees nothing). A fresh install was proven (`65/65` tests, then site dropped). UAT evidence run: **32/32 checks**. Security gate (ports/HTTPS/2FA/station bindings) is deliberately **still pending**. See `docs/SHIPMENT_REBUILD_STATUS.md` and `docs/DEPLOYMENT.md`.
 
+> **Deposit balance update (2026-12-29):** a deposit-balance dashboard indicator + `/app/reports/deposit-balance` record screen were added on UAT (arrival-based deduction), with an accessibility/older-user readability pass. See `docs/DEPOSIT_BALANCE_RECORD.md`. Production promotion is pending.
+>
 > **Phase 4 update (2026-11-27):** the shipments module was rebuilt end-to-end on `sejel_uat`. `Shipment` is now the single shipment DocType; `Shipment Schedule`, `Delivery`, `Stock Entry`, `Stock Entry Detail` and `Shortage Claim` were removed (metadata deleted; physical DB tables remain, empty, by Frappe convention). DocType count is **31**. New role `Sejel Company` carries permlevel-1 fields. See `docs/SHIPMENT_REBUILD_STATUS.md` for the full spec/decision/acceptance record. Shipment-related passages marked **historical** below describe the pre-rebuild system and are kept only for context.
 
 ---
@@ -631,6 +633,7 @@ All paths below are SPA-facing (nginx rewrites to `frappe.client` method calls).
 | `/api/reports/daily-sales/` | GET | `V.daily_sales` | Daily money totals |
 | `/api/station-tank-summary/`, `/total-received/`, `/delivery-print/` | GET | `V` → `R` | Inventory reports |
 | `/api/dashboard-station/`, `/api/dashboard/` | GET | `D.dashboard_station`, `V.get_dashboard` | Dashboard payload (role-gated) |
+| `/api/reports/deposit-balance/` | GET | `SG.get_deposit_balance_record` | Arrival-based deposit balance + record; company-only (see `DEPOSIT_BALANCE_RECORD.md`) |
 | `/api/setup-station/` | POST | `V.setup_station` | Atomic station wizard |
 | `/api/export/?view=station\|reconciliation\|shift` | GET | `R.export_station_excel_endpoint` | Excel export |
 | `/api/ux/client-error/`, `/api/ux/feedback/` | POST | `UX.report_client_error/submit_feedback` | Telemetry (guest allowed for errors) |

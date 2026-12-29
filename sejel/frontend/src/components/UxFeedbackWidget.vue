@@ -1,6 +1,6 @@
 <template>
   <div v-if="visible" class="ux-widget" :class="{ expanded }">
-    <button v-if="!expanded" class="ux-fab" :title="t.hint" @click="expanded = true">
+    <button v-if="!expanded" class="ux-fab" :title="t.hint" :aria-label="t.hint" @click="expanded = true">
       <span class="ux-emoji">🙂</span>
     </button>
 
@@ -15,10 +15,10 @@
         </div>
 
         <template v-if="rating === 'hard'">
-          <input v-model.trim="category" class="ux-input" :placeholder="t.whatHard" maxlength="120" />
+          <input v-model.trim="category" class="ux-input" :placeholder="t.whatHard" :aria-label="t.whatHard" maxlength="120" />
         </template>
 
-        <textarea v-model.trim="comment" class="ux-input" :placeholder="t.comment" rows="2" maxlength="500"></textarea>
+        <textarea v-model.trim="comment" class="ux-input" :placeholder="t.comment" :aria-label="t.comment" rows="2" maxlength="500"></textarea>
 
         <div class="ux-actions">
           <button class="ux-btn secondary" @click="reset">{{ t.cancel }}</button>
@@ -28,7 +28,7 @@
 
       <div v-else class="ux-panel-body thanks">
         <p>{{ t.thanks }}</p>
-        <button class="ux-btn secondary" @click="reset">✕</button>
+        <button class="ux-btn secondary" aria-label="إغلاق" @click="reset">✕</button>
       </div>
     </div>
   </div>

@@ -42,7 +42,7 @@ function go(a) {
         <span class="leading-snug">{{ a.message }}</span>
       </button>
     </div>
-    <div v-else class="text-sm text-gray-400 py-4 text-center flex items-center justify-center gap-2">
+    <div v-else class="text-sm text-gray-600 py-4 text-center flex items-center justify-center gap-2">
       <Icon name="check" :size="15" class="text-green-500" /> لا توجد تنبيهات
     </div>
   </div>

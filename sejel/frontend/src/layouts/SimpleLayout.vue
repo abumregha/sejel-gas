@@ -5,8 +5,8 @@
     <header class="sticky top-0 bg-gray-900 text-white z-20">
       <div class="mx-auto max-w-lg px-4 py-3 flex items-center gap-3">
         <span class="text-lg font-bold">سجل</span>
-        <span class="text-xs text-gray-300 truncate">{{ stationName }}</span>
-        <span class="mr-auto text-xs text-gray-300">{{ userName }}</span>
+        <span class="text-sm text-gray-200 truncate">{{ stationName }}</span>
+        <span class="mr-auto text-sm text-gray-200">{{ userName }}</span>
         <button @click="logout" aria-label="تسجيل خروج" title="تسجيل خروج"
           class="grid place-items-center w-11 h-11 rounded-lg hover:bg-gray-800 text-gray-300 hover:text-red-400">
           <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
@@ -23,7 +23,9 @@
     <!-- Same layout-level toast contract as Manager Mode -->
     <Transition name="toast">
       <div v-if="toast.visible" data-testid="global-toast"
-        class="fixed top-4 left-1/2 -translate-x-1/2 z-50 px-5 py-3 rounded-xl shadow-lg text-sm font-medium flex items-center gap-2 border"
+        :role="toast.type === 'error' ? 'alert' : 'status'"
+        :aria-live="toast.type === 'error' ? 'assertive' : 'polite'"
+        class="fixed top-4 left-1/2 -translate-x-1/2 z-50 px-5 py-3 rounded-xl shadow-lg text-base font-medium flex items-center gap-2 border"
         :class="toast.type === 'error'
           ? 'bg-red-50 text-red-700 border-red-200'
           : 'bg-emerald-50 text-emerald-700 border-emerald-200'">

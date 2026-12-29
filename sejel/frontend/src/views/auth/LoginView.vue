@@ -7,16 +7,16 @@
       </div>
       <form @submit.prevent="handleLogin" class="bg-white rounded-2xl shadow-xl p-8 space-y-6">
         <div>
-          <label class="block text-sm font-medium text-gray-700 mb-2">اسم المستخدم</label>
-          <input v-model="username" type="text" required autofocus
-            class="w-full border border-gray-300 rounded-xl px-4 py-3 focus:ring-2 focus:ring-primary focus:border-primary outline-none transition" />
+          <label for="login-username" class="block text-base font-medium text-gray-700 mb-2">اسم المستخدم</label>
+          <input id="login-username" v-model="username" type="text" required autofocus
+            class="w-full border border-gray-300 rounded-xl px-4 py-3 text-base focus:ring-2 focus:ring-primary focus:border-primary outline-none transition" />
         </div>
         <div>
-          <label class="block text-sm font-medium text-gray-700 mb-2">كلمة المرور</label>
-          <input v-model="password" type="password" required
-            class="w-full border border-gray-300 rounded-xl px-4 py-3 focus:ring-2 focus:ring-primary focus:border-primary outline-none transition" />
+          <label for="login-password" class="block text-base font-medium text-gray-700 mb-2">كلمة المرور</label>
+          <input id="login-password" v-model="password" type="password" required
+            class="w-full border border-gray-300 rounded-xl px-4 py-3 text-base focus:ring-2 focus:ring-primary focus:border-primary outline-none transition" />
         </div>
-        <div v-if="error" class="bg-red-50 text-red-600 text-sm rounded-lg p-3">{{ error }}</div>
+        <div v-if="error" role="alert" class="bg-red-50 text-red-700 text-base rounded-lg p-3">{{ error }}</div>
         <button type="submit" :disabled="auth.loading"
           class="w-full bg-primary text-white py-3 rounded-xl font-medium hover:bg-primary/90 disabled:opacity-50 transition">
           {{ auth.loading ? 'جاري الدخول...' : 'دخول' }}

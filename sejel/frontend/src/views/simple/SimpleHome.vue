@@ -44,7 +44,7 @@
          beyond summing what the API returned. -->
     <section data-testid="simple-today" class="bg-white rounded-2xl border border-gray-200 shadow-sm p-4">
       <h2 class="font-bold text-gray-800 mb-3">اليوم</h2>
-      <div v-if="loading" class="text-sm text-gray-400 py-4 text-center">جارٍ التحميل…</div>
+      <div v-if="loading" class="text-sm text-gray-600 py-4 text-center">جارٍ التحميل…</div>
       <div v-else-if="error" class="text-sm text-red-600 bg-red-50 border border-red-200 rounded-lg p-3">{{ error }}</div>
       <div v-else>
         <!-- Which shift the operator is posting to — auto-resolved, never chosen.
@@ -54,12 +54,12 @@
           class="flex items-center justify-between gap-2 bg-gray-50 border border-gray-200 rounded-xl px-3 py-2 mb-3 text-xs">
           <span class="text-gray-500">المناوبة</span>
           <span v-if="dayShiftStatus" class="font-bold text-gray-800 truncate">{{ dayShiftStatus.name }}</span>
-          <span v-else class="text-gray-400">لم تُبدأ بعد</span>
-          <span v-if="dayShiftStatus" class="text-[11px] rounded-full px-2 py-0.5"
+          <span v-else class="text-gray-600">لم تُبدأ بعد</span>
+          <span v-if="dayShiftStatus" class="text-sm rounded-full px-2 py-0.5"
             :class="dayShiftStatus.closed ? 'bg-green-50 text-green-700 border border-green-200' : 'bg-amber-50 text-amber-700 border border-amber-200'">
             {{ dayShiftStatus.status }}
           </span>
-          <span v-else class="text-[11px] rounded-full px-2 py-0.5 bg-gray-100 text-gray-500 border border-gray-200">
+          <span v-else class="text-sm rounded-full px-2 py-0.5 bg-gray-100 text-gray-700 border border-gray-200">
             انتظار أول قراءة
           </span>
         </div>
@@ -67,18 +67,18 @@
         <div class="grid grid-cols-3 gap-3 text-center">
           <div class="rounded-xl bg-gray-50 p-3">
             <div data-testid="simple-today-readings" class="text-xl font-bold tabular-nums">{{ readingsDone }}/{{ readingsTotal }}</div>
-            <div class="text-[11px] text-gray-500 mt-1">قراءات المسدسات</div>
+            <div class="text-sm text-gray-500 mt-1">قراءات المسدسات</div>
           </div>
           <div class="rounded-xl bg-gray-50 p-3">
             <div data-testid="simple-today-liters" class="text-xl font-bold tabular-nums">{{ fmtNum(totalLiters) }}</div>
-            <div class="text-[11px] text-gray-500 mt-1">لتر — إجمالي اليوم</div>
+            <div class="text-sm text-gray-500 mt-1">لتر — إجمالي اليوم</div>
           </div>
           <div class="rounded-xl bg-gray-50 p-3">
             <div data-testid="simple-today-income" class="text-xl font-bold tabular-nums">{{ fmtMoney(totalIncome) }}</div>
-            <div class="text-[11px] text-gray-500 mt-1">إجمالي الإيرادات</div>
+            <div class="text-sm text-gray-500 mt-1">إجمالي الإيرادات</div>
           </div>
         </div>
-        <div class="text-center text-[11px] text-gray-400 mt-2 tabular-nums" data-testid="simple-today-deliveries">
+        <div class="text-center text-sm text-gray-600 mt-2 tabular-nums" data-testid="simple-today-deliveries">
           توريد اليوم: {{ deliveriesToday }}
         </div>
       </div>
@@ -87,7 +87,7 @@
            the level removes the "call the manager and ask" step. Same payload
            Manager Mode's gauges use (current_level / capacity / percent). -->
       <div v-if="!loading && !error && tanks.length" data-testid="simple-tanks" class="mt-4 pt-3 border-t border-gray-100 space-y-2">
-        <div class="flex items-center justify-between text-[11px] text-gray-500">
+        <div class="flex items-center justify-between text-sm text-gray-500">
           <span>الخزانات</span>
           <span v-if="lowTanks.length" data-testid="simple-tank-alert" class="text-red-600 font-bold">
             {{ lowTanks.length }} خزان منخفض
@@ -95,10 +95,10 @@
         </div>
         <div v-for="t in tanks" :key="t.id" class="flex items-center gap-3">
           <div class="flex-1">
-            <div class="flex justify-between text-[11px] text-gray-600 mb-1">
+            <div class="flex justify-between text-sm text-gray-600 mb-1">
               <span class="flex items-center gap-1">
                 {{ t.name }}
-                <span v-if="t.percent <= 20" data-testid="simple-tank-low" class="text-[10px] text-red-600 bg-red-50 border border-red-200 rounded-full px-1.5 py-0.5">منخفض</span>
+                <span v-if="t.percent <= 20" data-testid="simple-tank-low" class="text-sm text-red-600 bg-red-50 border border-red-200 rounded-full px-1.5 py-0.5">منخفض</span>
               </span>
               <span class="tabular-nums">{{ fmtNum(t.current_level) }} / {{ fmtNum(t.capacity) }} لتر</span>
             </div>
@@ -107,14 +107,14 @@
                 :style="{ width: Math.min(100, Math.max(0, t.percent || 0)) + '%' }" />
             </div>
           </div>
-          <span class="text-[10px] text-gray-400 tabular-nums whitespace-nowrap">{{ lastDip(t) }}</span>
+          <span class="text-sm text-gray-600 tabular-nums whitespace-nowrap">{{ lastDip(t) }}</span>
         </div>
       </div>
 
       <!-- Read-only log of today's recorded entries: what is already done,
            without opening Manager Mode. -->
       <div v-if="!loading && !error && todayLog.length" data-testid="simple-today-log" class="mt-4 pt-3 border-t border-gray-100">
-        <div class="text-[11px] text-gray-500 mb-2">سجل اليوم</div>
+        <div class="text-sm text-gray-500 mb-2">سجل اليوم</div>
         <ul class="space-y-1.5">
           <li v-for="(row, i) in todayLog" :key="i" class="flex items-center gap-2 text-xs text-gray-700">
             <span>{{ row.icon }}</span>

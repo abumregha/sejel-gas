@@ -3,7 +3,7 @@
     <div class="flex items-center justify-between mb-6">
       <h2 class="text-xl font-bold">المبيعات المالية اليومية — {{ stationName || station || '' }}</h2>
       <div class="flex items-center gap-3">
-        <input v-model="reportDate" type="date" class="border border-gray-300 rounded-lg px-4 py-2" />
+        <input v-model="reportDate" type="date" aria-label="تاريخ المبيعات" class="border border-gray-300 rounded-lg px-4 py-2" />
         <button @click="loadReport" class="bg-primary text-white px-4 py-2 rounded-lg text-sm">عرض</button>
         <button @click="printReport" class="bg-gray-100 text-gray-700 px-4 py-2 rounded-lg text-sm">طباعة</button>
       </div>
