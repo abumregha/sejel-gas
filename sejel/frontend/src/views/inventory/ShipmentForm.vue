@@ -1,8 +1,23 @@
 <template>
   <div class="space-y-5" dir="rtl">
-    <h2 class="text-lg font-bold text-gray-800">{{ editing ? 'تعديل الشحنة' : 'شحنة جديدة' }}</h2>
+    <div class="flex flex-wrap items-center justify-between gap-2">
+      <h2 class="text-lg font-bold text-gray-800">{{ editing ? 'تعديل الشحنة' : 'شحنة جديدة' }}</h2>
+      <div v-if="!editing" class="flex gap-2" data-testid="shipment-mode-toggle">
+        <button type="button" data-testid="shipment-mode-single" @click="bulkMode = false"
+          :class="!bulkMode ? 'bg-primary text-white' : 'bg-white border border-gray-300 text-gray-700'"
+          class="min-h-[44px] px-4 rounded-xl text-sm font-bold">شحنة واحدة</button>
+        <button type="button" data-testid="shipment-mode-bulk" @click="bulkMode = true"
+          :class="bulkMode ? 'bg-primary text-white' : 'bg-white border border-gray-300 text-gray-700'"
+          class="min-h-[44px] px-4 rounded-xl text-sm font-bold">عدة شحنات</button>
+      </div>
+    </div>
 
-    <div v-if="loading" class="text-sm text-gray-400 py-6 text-center">جارٍ التحميل…</div>
+    <div v-if="loading" class="text-sm text-gray-600 py-6 text-center">جارٍ التحميل…</div>
+
+    <ShipmentBulkForm v-else-if="showBulk"
+      :stations="stations" :fuels="fuels" :deposits="deposits"
+      :is-company-role="isCompanyRole" :require-invoice="requireInvoice"
+      :simple-mode="simpleMode" :initial-station="form.station" :initial-date="form.shipment_date" />
 
     <template v-else>
       <!-- 1. الأساس -->
@@ -202,6 +217,7 @@ import { useRoute, useRouter } from 'vue-router'
 import api from '../../api'
 import friendlyError from '../../errors'
 import ConfirmDialog from '../../components/ConfirmDialog.vue'
+import ShipmentBulkForm from './ShipmentBulkForm.vue'
 import { useToast } from '../../composables/useToast'
 import { useAuthStore } from '../../stores/auth'
 import { useStationStore } from '../../stores/station'
@@ -221,6 +237,8 @@ const { show } = useToast()
 const isCompanyRole = computed(() => auth.role === 'company' || auth.isAdmin)
 
 const editing = computed(() => !!route.params.id)
+const bulkMode = ref(route.query.bulk === '1')
+const showBulk = computed(() => !editing.value && bulkMode.value)
 const simpleMode = computed(() => route.path.startsWith('/simple'))
 const reqKey = 'sejel-shipment-request'
 const newRequestId = () =>

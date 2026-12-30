@@ -149,7 +149,11 @@ export function useTour() {
     clearTimeout(pendingTimer)
     pendingTimer = setTimeout(() => {
       if (state.active) return
-      start(tourKey)
+      // Never hijack a deep link: only offer the tour when the user is already
+      // on the screen this tour describes.
+      const path = router.currentRoute.value.path
+      const onScreen = tourKey === 'simple' ? path.startsWith('/simple') : path === '/'
+      if (onScreen) start(tourKey)
     }, delay)
     return true
   }

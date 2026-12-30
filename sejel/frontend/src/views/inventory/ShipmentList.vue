@@ -2,8 +2,12 @@
   <div class="space-y-4">
     <div class="flex items-center justify-between">
       <h2 class="text-lg font-bold text-gray-800">الشحنات</h2>
-      <router-link to="/inventory/shipments/create" data-testid="shipment-new"
-        class="bg-primary text-white px-4 py-2 rounded-xl text-sm font-semibold">+ شحنة جديدة</router-link>
+      <div class="flex items-center gap-2">
+        <router-link to="/inventory/shipments/create?bulk=1" data-testid="shipment-new-bulk"
+          class="bg-blue-50 text-blue-800 border border-blue-200 px-4 py-2 min-h-[44px] rounded-xl text-sm font-bold">+ عدة شحنات</router-link>
+        <router-link to="/inventory/shipments/create" data-testid="shipment-new"
+          class="bg-primary text-white px-4 py-2 min-h-[44px] rounded-xl text-sm font-bold">+ شحنة جديدة</router-link>
+      </div>
     </div>
 
     <div v-if="error" class="rounded-xl bg-red-50 border border-red-200 text-red-700 text-sm p-3">{{ error }}</div>

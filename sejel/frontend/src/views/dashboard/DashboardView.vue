@@ -275,8 +275,11 @@ const stationsNeedingWork = computed(() =>
                 <router-link to="/inventory/tank-readings" class="text-sm text-blue-800 bg-blue-100 hover:bg-blue-200 px-2.5 py-1 rounded-lg transition font-medium">
                   + قراءة خزان
                 </router-link>
-                <router-link :to="`/inventory/shipments/create?station=${data.station?.id || ''}&date=${shipmentDate}`" class="text-xs text-blue-700 bg-blue-50 hover:bg-blue-100 px-2.5 py-1 rounded-lg transition font-medium">
+                <router-link :to="`/inventory/shipments/create?station=${data.station?.id || ''}&date=${shipmentDate}`" class="text-sm text-blue-800 bg-blue-50 hover:bg-blue-100 px-2.5 py-1 rounded-lg transition font-medium">
                   + إضافة شحنة
+                </router-link>
+                <router-link :to="`/inventory/shipments/create?station=${data.station?.id || ''}&date=${shipmentDate}&bulk=1`" class="text-sm text-blue-800 bg-blue-100 hover:bg-blue-200 px-2.5 py-1 rounded-lg transition font-bold">
+                  + عدة شحنات
                 </router-link>
               </div>
             </div>

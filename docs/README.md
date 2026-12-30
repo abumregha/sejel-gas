@@ -11,6 +11,7 @@ Current as of **2026-11-27** (shipment rebuild + stabilization complete, securit
 | `DEPLOYMENT.md` | One bench / shared code, two sites, promotion checklist, rollback, mandatory restart after code changes. |
 | `DEPOSIT_BALANCE_RECORD.md` | Deposit-balance indicator + record, nginx requirement, a11y/readability pass (2026-12-29). |
 | `GUIDED_TOUR_AND_DECK.md` | In-app guided tour + the standalone HTML5 Arabic presentation (2026-12-30). |
+| `BULK_SHIPMENT_ENTRY.md` | Multiple shipments on the same day in one pass; bulk API + form (2026-12-30). |
 
 ## Historical / evidence (read with the banner in mind)
 

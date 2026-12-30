@@ -7,7 +7,7 @@
         <span class="text-lg font-bold">سجل</span>
         <span class="text-sm text-gray-200 truncate">{{ stationName }}</span>
         <span class="mr-auto text-sm text-gray-200">{{ userName }}</span>
-        <button @click="replayTour" aria-label="الجولة التعريفية" title="الجولة التعريفية"
+        <button @click="replayTour" aria-label="جولة تعريفية" title="جولة تعريفية"
           class="grid place-items-center min-w-11 h-11 px-2 rounded-lg hover:bg-gray-800 text-gray-200"
           data-testid="simple-tour-button">
           <span class="text-lg" aria-hidden="true">🎓</span>
