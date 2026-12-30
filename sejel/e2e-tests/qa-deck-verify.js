@@ -21,7 +21,7 @@ const SHOTS = '/tmp/sejel-verify-shots'
   const results = []
   const ok = (name, pass, detail = '') => { results.push({ name, pass }); console.log(`[${pass ? 'PASS' : 'FAIL'}] ${name}${detail ? ' — ' + detail : ''}`) }
 
-  ok('deck has 12 slides', total === 12, `total=${total}`)
+  ok('deck has 13 slides', total === 13, `total=${total}`)
   ok('first slide active', await page.locator('.slide').first().evaluate((el) => el.classList.contains('active')))
   ok('no external requests (self-contained)', external.length === 0, external.slice(0, 3).join(' | '))
 
@@ -40,8 +40,15 @@ const SHOTS = '/tmp/sejel-verify-shots'
   ok('deposit flow slide shows the real numbers', nums.join(',').includes('100,000') && nums.join(',').includes('50,000'), nums.join(' / '))
   await page.screenshot({ path: SHOTS + '/deck-07-balance.png' })
 
+  // bulk slide with embedded screenshot
+  await page.evaluate(() => window.sejelDeck.show(7, 1))
+  await page.waitForTimeout(700)
+  const bulkImgs = await page.locator('.slide.active img').count()
+  ok('bulk shipments slide embeds the form screenshot', bulkImgs === 1, `imgs=${bulkImgs}`)
+  await page.screenshot({ path: SHOTS + '/deck-08-bulk.png' })
+
   // screenshots slide
-  await page.evaluate(() => window.sejelDeck.show(8, 1))
+  await page.evaluate(() => window.sejelDeck.show(9, 1))
   await page.waitForTimeout(700)
   const imgs = await page.locator('.slide.active img').count()
   const broken = await page.evaluate(() =>
@@ -55,23 +62,23 @@ const SHOTS = '/tmp/sejel-verify-shots'
   await page.waitForTimeout(400)
   const open = await page.locator('#overview.open').count()
   const items = await page.locator('#ogrid button').count()
-  ok('overview opens with all slides', open === 1 && items === 12, `items=${items}`)
+  ok('overview opens with all slides', open === 1 && items === 13, `items=${items}`)
   await page.keyboard.press('Escape')
   await page.waitForTimeout(300)
   ok('Escape closes overview', (await page.locator('#overview.open').count()) === 0)
 
   // click navigation (left half advances in RTL)
-  await page.evaluate(() => window.sejelDeck.show(10, 1))
+  await page.evaluate(() => window.sejelDeck.show(11, 1))
   await page.waitForTimeout(400)
   await page.mouse.click(300, 400)
   await page.waitForTimeout(400)
   const counter = await page.locator('#counter').innerText()
-  ok('clicking the left half advances', counter.startsWith('12'), counter)
+  ok('clicking the left half advances', counter.startsWith('13'), counter)
 
   // last slide + navigation cron
   await page.keyboard.press('ArrowLeft')
   await page.waitForTimeout(400)
-  ok('deck stops at the last slide', (await page.locator('#counter').innerText()).startsWith('12'))
+  ok('deck stops at the last slide', (await page.locator('#counter').innerText()).startsWith('13'))
 
   await page.screenshot({ path: SHOTS + '/deck-11-accessibility.png' })
   ok('no console errors', errors.length === 0, errors.slice(0, 2).join(' | '))

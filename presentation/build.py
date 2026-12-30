@@ -19,18 +19,21 @@ HERE = pathlib.Path(__file__).resolve().parent
 
 TOKENS = {
     "__IMG_RECORD__": "uat-deposit-balance-record.png",
+    "__IMG_BULK__": "uat-bulk-shipments-form.png",
     "__IMG_SIMPLE__": "uat-simple-mode-mobile.png",
     "__IMG_TOUR__": "uat-tour-simple-actions.png",
     "__IMG_DASH__": "uat-dashboard-balance.png",
 }
 
 
-def encode(path, max_width=1100):
+def encode(path, max_width=1100, max_height=None):
     try:
         from PIL import Image
     except ImportError:
         return "data:image/png;base64," + base64.b64encode(path.read_bytes()).decode()
     img = Image.open(path)
+    if max_height and img.height > max_height:
+        img = img.crop((0, 0, img.width, max_height))
     if img.width > max_width:
         ratio = max_width / img.width
         img = img.resize((max_width, int(img.height * ratio)), Image.LANCZOS)
@@ -53,7 +56,7 @@ def main():
             print(f"! missing screenshot {img}", file=sys.stderr)
             src = src.replace(token, "")
             continue
-        src = src.replace(token, encode(img))
+        src = src.replace(token, encode(img, max_height=1050 if token == "__IMG_BULK__" else None))
         print(f"  inlined {name} ({img.stat().st_size // 1024} KB)")
 
     out = HERE / "sejel-presentation.html"

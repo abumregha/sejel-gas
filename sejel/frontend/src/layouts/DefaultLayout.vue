@@ -95,7 +95,7 @@
         <div class="flex items-center gap-2 sm:gap-3 shrink-0">
           <!-- Always-available guided tour: a visible button, not only the
                first-login prompt. -->
-          <button @click="replayTour" data-testid="header-tour-button"
+          <button @click="replayTour" data-testid="header-tour-button" data-tour="tour-button"
             aria-label="جولة تعريفية" title="جولة تعريفية: دليل تفاعلي يشرح النظام خطوة بخطوة"
             class="shrink-0 min-h-11 px-3 rounded-lg border border-blue-200 bg-blue-50 text-blue-800 hover:bg-blue-100 flex items-center gap-2">
             <span class="text-lg leading-none" aria-hidden="true">🎓</span>

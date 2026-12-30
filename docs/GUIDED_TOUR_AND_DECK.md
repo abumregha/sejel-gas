@@ -10,7 +10,8 @@ first visit to a screen and is always available from a visible button — never 
 
 | File | Role |
 |---|---|
-| `frontend/src/tours/index.js` | Step definitions (Arabic text) for the `simple` and `dashboard` tours. Steps target `[data-tour="<key>"]`. |
+| `frontend/src/tours/index.js` | Step definitions (Arabic text) for the `simple` and `dashboard` tours. Steps target `[data-tour="<key>"]`. Covers the first-login flow, the always-available «جولة تعريفية» button, the deposit-balance indicator & record, bulk shipment entry, and the in-app user guide. |
+| `frontend/src/views/guide/GuideView.vue` | In-app Arabic user guide, aligned with the as-built system (Simple Mode, dashboard, deposit balance, bulk shipments, roles, reports, accessibility); replaces the stale pre-rebuild guide that described deleted DocTypes. |
 | `frontend/src/composables/useTour.js` | Engine: start/replay/next/prev/stop, optional-step skipping, localStorage bookkeeping, route guard. |
 | `frontend/src/components/TourOverlay.vue` | Spotlight, animated hand pointer, tooltip card, controls, keyboard + focus handling. |
 
@@ -41,7 +42,7 @@ first visit to a screen and is always available from a visible button — never 
 |---|---|
 | `presentation/sejel-presentation.src.html` | Deck source. 12 Arabic RTL slides, JS slide engine. |
 | `presentation/build.py` | Inlines the UAT screenshots as base64 → the deliverable file. |
-| `presentation/sejel-presentation.html` | **The file to present/share** (~400 KB, no external requests). |
+| `presentation/sejel-presentation.html` | **The file to present/share** (~450 KB, no external requests). 13 Arabic RTL slides, including dedicated slides for the deposit-balance deduction, bulk same-day shipment entry, screenshots, the guided tour and accessibility. |
 
 **Why this instead of PowerPoint:** it is one HTML file that opens in any browser, offline, and can be
 emailed or put on a USB stick. Slides animate (staggered reveals, animated counters, animated flow
@@ -52,8 +53,8 @@ arrows) and navigation is keyboard/click/swipe driven.
 advances, the right half goes back. Printing the file gives one slide per page (PDF hand-out).
 
 **Slides:** title · the problem · the solution · how it works · roles · daily cycle · the deposit-balance
-feature (animated) · balance record screen · Simple Mode + guided tour · dashboard · usability &
-accessibility (with the honest remaining gaps) · next steps.
+feature (animated) · bulk same-day shipments · balance record screen · Simple Mode + guided tour ·
+dashboard · usability & accessibility (with the honest remaining gaps) · next steps.
 
 **Rebuild after changing screenshots:**
 ```bash
@@ -64,12 +65,13 @@ cd presentation && python3 build.py --shots /path/to/screenshots   # writes seje
 
 ```bash
 # tour (UAT)
-cd /root/projects/Sejel/sejel/e2e-tests && QA_BASE=http://localhost:8007 node qa-tour-verify.js   # 17/17 PASS
+cd /root/projects/Sejel/sejel/e2e-tests && QA_BASE=http://localhost:8007 node qa-tour-verify.js   # 18/18 PASS
 # deck (file://, self-contained)
-cd /root/projects/Sejel/sejel/e2e-tests && node qa-deck-verify.js                                 # 12/12 PASS
+cd /root/projects/Sejel/sejel/e2e-tests && node qa-deck-verify.js                                 # 14/14 PASS
 ```
 
 The tour script checks autostart-once, completion memory, header/sidebar replay, Esc, `ArrowLeft`,
-the deposit-balance step highlight, the operator tour, no failed API calls, and **axe-core** while the
-tour is open (0 critical/serious). The deck script checks 12 slides, keyboard/click/overview navigation,
-animated counters, embedded images rendering, **zero external requests** and no console errors.
+the always-available tour button and deposit-balance step highlights, the operator tour, no failed API
+calls, and **axe-core** while the tour is open (0 critical/serious). The deck script checks 13 slides,
+keyboard/click/overview navigation, animated counters, embedded images rendering, **zero external
+requests** and no console errors.

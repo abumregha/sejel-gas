@@ -9,7 +9,7 @@
         <span class="mr-auto text-sm text-gray-200">{{ userName }}</span>
         <button @click="replayTour" aria-label="جولة تعريفية" title="جولة تعريفية"
           class="grid place-items-center min-w-11 h-11 px-2 rounded-lg hover:bg-gray-800 text-gray-200"
-          data-testid="simple-tour-button">
+          data-testid="simple-tour-button" data-tour="simple-tour-button">
           <span class="text-lg" aria-hidden="true">🎓</span>
           <span class="text-sm font-bold">جولة</span>
         </button>

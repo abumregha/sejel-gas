@@ -44,12 +44,13 @@ async function closeIfOpen(page) {
 
   // Walk to the deposit-balance step and confirm a real target is highlighted.
   const titles = []
-  for (let i = 0; i < 3; i++) {
+  for (let i = 0; i < 4; i++) {
     titles.push(await page.locator('#tour-title').innerText())
     await page.locator('[data-testid="tour-next"]').click()
     await page.waitForTimeout(450)
   }
   const balanceStep = await page.locator('#tour-title').innerText()
+  step('dashboard tour highlights the always-available tour button', titles.includes('الجولة متاحة في أي وقت'), titles.join(' / '))
   step('dashboard tour reaches the deposit balance step', balanceStep.includes('رصيد'), titles.join(' / '))
   const ring = await page.evaluate(() => {
     const hole = document.querySelector('.tour-hole')
