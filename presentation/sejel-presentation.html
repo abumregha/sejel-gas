@@ -127,10 +127,44 @@
   #overview button:hover,#overview button.current{border-color:#60a5fa}
   #overview .onum{display:block;color:#64748b;font-size:14px;margin-bottom:6px}
 
+  /* ── Mobile / narrow / portrait screens ───────────────────────────────────
+     On a phone a 1280×720 stage scaled to 0.3× is unreadable, and some mobile
+     webviews report zero viewport size before layout. Use a real responsive
+     layout instead: one readable slide at a time, scrollable within the slide. */
+  body.mobile #stage{position:fixed;inset:0;width:100%;height:100vh;height:100dvh;
+    transform:none !important;left:0 !important;top:0 !important;box-shadow:none}
+  body.mobile .slide{display:none;position:absolute;inset:0;overflow-y:auto;
+    padding:22px 18px 78px;transform:none !important}
+  body.mobile .slide.active{display:flex}
+  body.mobile h1{font-size:clamp(38px,11vw,60px)}
+  body.mobile h2{font-size:clamp(24px,6.8vw,34px)}
+  body.mobile h3,.mobile .flow .step b{font-size:17px}
+  body.mobile p,.mobile .card p,.mobile .note{font-size:15px;line-height:1.55}
+  body.mobile .eyebrow{font-size:15px}
+  body.mobile .lead{font-size:16px;margin-top:10px}
+  body.mobile .rule{margin:12px 0 16px;height:4px;width:60px}
+  body.mobile .grid.g2,body.mobile .grid.g3,body.mobile .grid.g4{grid-template-columns:1fr;gap:10px}
+  body.mobile .card{padding:12px 14px;border-radius:14px}
+  body.mobile .card .ic{font-size:22px}
+  body.mobile .flow{flex-direction:column;gap:8px}
+  body.mobile .flow .step{padding:12px}
+  body.mobile .flow .arrow{transform:rotate(90deg);justify-content:center}
+  body.mobile .big-num{font-size:clamp(30px,8vw,42px)}
+  body.mobile .kpi{padding:12px}
+  body.mobile th,body.mobile td{font-size:14px;padding:9px 10px}
+  body.mobile .shot{padding:6px}
+  body.mobile .shot img,body.mobile .shot.tall img{max-height:34vh}
+  body.mobile .note{margin-top:14px;padding:11px 13px;border-inline-start-width:4px}
+  body.mobile .hint{display:none}
+  body.mobile .pill{font-size:14px;padding:6px 11px;margin-bottom:6px}
+  body.mobile .hud{bottom:8px;padding:6px 10px;gap:8px;font-size:13px;max-width:96vw}
+  body.mobile .hud button{padding:7px 10px}
+  body.mobile #overview .ogrid{grid-template-columns:1fr 1fr}
+
   @media print{
     html,body{overflow:visible;background:#fff}
     #stage{position:static;transform:none !important;box-shadow:none;width:100%;height:auto}
-    .slide{position:static;opacity:1 !important;visibility:visible !important;transform:none !important;
+    .slide{display:block !important;position:static;opacity:1 !important;visibility:visible !important;transform:none !important;
       height:auto;min-height:0;page-break-after:always;padding:24px}
     .hud,.hint,#overview{display:none !important}
   }
@@ -140,8 +174,8 @@
 <div id="stage">
   <div class="topbar"><div class="progress" id="progress"></div></div>
 
-  <!-- 1 ───── title -->
-  <section class="slide">
+  <!-- 1 ───── title (active by default so the deck is never blank if scripts are blocked) -->
+  <section class="slide active">
     <div style="margin:auto 0">
       <div class="anim"><div class="eyebrow">نظام إدارة محطات الوقود</div></div>
       <div class="anim"><h1>سجل</h1></div>
@@ -379,15 +413,28 @@
   const overview = document.getElementById('overview')
   const ogrid = document.getElementById('ogrid')
 
-  // --- scale the fixed 16:9 stage to the window -----------------------------
+  // --- scale the fixed 16:9 stage to the viewport (desktop) or use a real
+  //     responsive layout on phones / portrait screens ----------------------
   const stage = document.getElementById('stage')
   function fit() {
-    const s = Math.min(window.innerWidth / 1280, window.innerHeight / 720)
-    stage.style.transform = 'scale(' + s + ')'
-    stage.style.left = (window.innerWidth - 1280 * s) / 2 + 'px'
+    const vw = window.innerWidth || document.documentElement.clientWidth || 390
+    const vh = window.innerHeight || document.documentElement.clientHeight || 844
+    const mobile = vw < 820 || vh > vw * 1.15
+    document.body.classList.toggle('mobile', mobile)
+    if (mobile) {
+      stage.style.transform = ''
+      stage.style.left = ''
+    } else {
+      const s = Math.min(vw / 1280, vh / 720)
+      stage.style.transform = 'scale(' + s + ')'
+      stage.style.left = Math.max(0, (vw - 1280 * s) / 2) + 'px'
+    }
   }
   window.addEventListener('resize', fit)
+  window.addEventListener('orientationchange', fit)
+  window.addEventListener('load', fit)
   fit()
+  setTimeout(fit, 250)
 
   // --- slide switching ------------------------------------------------------
   function show(n, dir) {
@@ -455,8 +502,10 @@
   })
   overview.addEventListener('click', (e) => { if (e.target === overview) closeOverview() })
 
-  // Click/tap the stage: RTL forward = left half, back = right half.
+  // Click/tap the stage on desktop: RTL forward = left half, back = right half.
+  // On phones, tap would compete with scrolling, so use swipe and the HUD buttons.
   stage.addEventListener('click', (e) => {
+    if (document.body.classList.contains('mobile')) return
     const x = e.clientX / window.innerWidth
     x < 0.5 ? next() : prev()
   })
