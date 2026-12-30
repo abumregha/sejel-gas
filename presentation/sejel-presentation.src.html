@@ -1,0 +1,476 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>سجل — عرض نظام إدارة محطات الوقود</title>
+<!--
+  Sejel — self-contained Arabic (RTL) HTML5 slide deck.
+  No external requests: fonts fall back to what the machine has, images are
+  inlined as base64 by build.py. Open the file directly (file://) and present.
+
+  Controls: ← / ↑ / Space / PageDown = forward (RTL)  ·  → / ↓ / PageUp = back
+            Home / End = first / last  ·  A = autoplay  ·  F = fullscreen
+            O = slide overview  ·  Esc = close overview
+  Printing the file produces one slide per page.
+-->
+<style>
+  :root{
+    --blue:#1d4ed8; --blue-soft:#e8eefc; --emerald:#047857; --emerald-soft:#e7f6f0;
+    --amber:#b45309; --amber-soft:#fdf3e2; --ink:#0f172a; --muted:#475569;
+    --line:#e2e8f0; --bg:#f8fafc; --card:#ffffff;
+  }
+  *{box-sizing:border-box}
+  html,body{margin:0;height:100%;background:#0b1220;overflow:hidden}
+  body{font-family:'Tajawal','Noto Kufi Arabic','Dubai','Segoe UI',Tahoma,Arial,sans-serif;color:var(--ink)}
+
+  /* 16:9 stage scaled to the viewport: identical layout on every projector. */
+  #stage{position:absolute;top:0;left:0;width:1280px;height:720px;background:var(--bg);
+    transform-origin:top left;overflow:hidden;box-shadow:0 30px 80px rgba(0,0,0,.45)}
+
+  .slide{position:absolute;inset:0;padding:54px 64px 70px;display:flex;flex-direction:column;
+    opacity:0;visibility:hidden;transition:opacity .45s ease,transform .45s ease;transform:translateX(0)}
+  .slide.active{opacity:1;visibility:visible}
+  /* RTL: forward slides come from the left, backwards slide come from the right. */
+  .slide.enter-next{transform:translateX(-40px)}
+  .slide.enter-prev{transform:translateX(40px)}
+  .slide.leave-next{transform:translateX(40px)}
+  .slide.leave-prev{transform:translateX(-40px)}
+
+  /* staggered reveals */
+  .anim{opacity:0;transform:translateY(18px);transition:opacity .5s ease,transform .5s cubic-bezier(.22,1,.36,1)}
+  .active .anim{opacity:1;transform:none}
+  .active .anim:nth-child(1){transition-delay:.05s}
+  .active .anim:nth-child(2){transition-delay:.15s}
+  .active .anim:nth-child(3){transition-delay:.25s}
+  .active .anim:nth-child(4){transition-delay:.35s}
+  .active .anim:nth-child(5){transition-delay:.45s}
+  .active .anim:nth-child(6){transition-delay:.55s}
+  @media (prefers-reduced-motion: reduce){
+    .slide,.anim,.flow-line{transition:none !important;animation:none !important}
+  }
+
+  h1{font-size:74px;margin:0;line-height:1.05;letter-spacing:-1px}
+  h2{font-size:40px;margin:0 0 6px}
+  h3{font-size:22px;margin:0 0 6px}
+  p{margin:0;font-size:20px;line-height:1.7;color:var(--muted)}
+  .eyebrow{font-size:19px;font-weight:700;color:var(--blue);margin-bottom:14px}
+  .lead{font-size:24px;color:var(--muted);margin-top:14px;max-width:900px}
+  .rule{height:5px;width:86px;background:var(--blue);border-radius:3px;margin:16px 0 26px}
+
+  .grid{display:grid;gap:18px}
+  .g2{grid-template-columns:1fr 1fr}
+  .g3{grid-template-columns:repeat(3,1fr)}
+  .g4{grid-template-columns:repeat(4,1fr)}
+  .card{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:20px 22px;
+    box-shadow:0 6px 20px rgba(15,23,42,.06)}
+  .card .ic{font-size:30px;line-height:1}
+  .card h3{margin-top:10px}
+  .card p{font-size:17px}
+  .tight p{font-size:16px}
+  .pill{display:inline-block;font-size:17px;font-weight:700;padding:8px 14px;border-radius:999px;
+    background:var(--blue-soft);color:var(--blue);margin:0 0 0 8px}
+  .pill.ok{background:var(--emerald-soft);color:var(--emerald)}
+  .pill.warn{background:var(--amber-soft);color:var(--amber)}
+
+  /* flow diagram with animated connectors */
+  .flow{display:flex;align-items:stretch;gap:12px;margin-top:10px}
+  .flow .step{flex:1;background:#fff;border:1px solid var(--line);border-radius:16px;padding:18px;text-align:center}
+  .flow .step b{display:block;font-size:20px;margin-bottom:6px}
+  .flow .step span{font-size:16px;color:var(--muted)}
+  .flow .arrow{display:flex;align-items:center;color:var(--blue);font-size:28px}
+  .flow .arrow svg{width:38px;height:18px}
+  .flow-line{stroke-dasharray:40;stroke-dashoffset:40;animation:dash 1.4s ease forwards}
+  @keyframes dash{to{stroke-dashoffset:0}}
+
+  .big-num{font-size:56px;font-weight:800;color:var(--ink);line-height:1}
+  .big-num.em{color:var(--emerald)}
+  .big-num.red{color:#b91c1c}
+  .kpi{background:#fff;border:1px solid var(--line);border-radius:16px;padding:18px;text-align:center}
+  .kpi small{display:block;font-size:16px;color:var(--muted);margin-top:6px}
+
+  table{width:100%;border-collapse:collapse;background:#fff;border-radius:16px;overflow:hidden;
+    box-shadow:0 6px 20px rgba(15,23,42,.06)}
+  th,td{padding:13px 16px;text-align:right;font-size:17px;border-bottom:1px solid var(--line)}
+  th{background:var(--blue-soft);color:var(--blue);font-size:16px}
+  tr:last-child td{border-bottom:0}
+
+  .shot{background:#fff;border:1px solid var(--line);border-radius:16px;padding:10px;
+    box-shadow:0 10px 30px rgba(15,23,42,.12);display:flex;align-items:center;justify-content:center;overflow:hidden}
+  .shot img{max-width:100%;max-height:100%;border-radius:10px;display:block}
+  .shot.tall img{max-height:452px}
+
+  .note{margin-top:auto;background:#fff;border-inline-start:6px solid var(--blue);border-radius:12px;
+    padding:14px 18px;font-size:18px;color:var(--muted);box-shadow:0 6px 20px rgba(15,23,42,.06)}
+  .note.ok{border-inline-start-color:var(--emerald)}
+  .note.warn{border-inline-start-color:var(--amber)}
+
+  /* chrome */
+  .topbar{position:absolute;top:0;left:0;right:0;height:6px;background:rgba(15,23,42,.08)}
+  .progress{height:6px;background:var(--blue);width:0;transition:width .35s ease;border-radius:0 0 0 4px}
+  .hud{position:fixed;bottom:14px;left:50%;transform:translateX(-50%);display:flex;align-items:center;gap:14px;
+    background:rgba(15,23,42,.82);color:#fff;border-radius:999px;padding:8px 16px;font-size:15px;
+    font-family:inherit;z-index:40;backdrop-filter:blur(6px)}
+  .hud button{font:inherit;color:#fff;background:rgba(255,255,255,.14);border:0;border-radius:999px;
+    padding:6px 12px;cursor:pointer}
+  .hud button:hover{background:rgba(255,255,255,.26)}
+  .hud .counter{font-variant-numeric:tabular-nums;font-weight:700}
+  .hint{position:absolute;bottom:16px;left:26px;font-size:16px;color:#94a3b8}
+
+  /* overview */
+  #overview{position:fixed;inset:0;background:rgba(11,18,32,.94);z-index:50;display:none;padding:28px;
+    overflow:auto}
+  #overview.open{display:block}
+  #overview .ogrid{display:grid;grid-template-columns:repeat(4,1fr);gap:14px;max-width:1200px;margin:0 auto}
+  #overview button{background:#fff;border:2px solid transparent;border-radius:12px;padding:14px 12px;text-align:right;
+    font:inherit;font-size:16px;cursor:pointer;min-height:88px}
+  #overview button:hover,#overview button.current{border-color:#60a5fa}
+  #overview .onum{display:block;color:#64748b;font-size:14px;margin-bottom:6px}
+
+  @media print{
+    html,body{overflow:visible;background:#fff}
+    #stage{position:static;transform:none !important;box-shadow:none;width:100%;height:auto}
+    .slide{position:static;opacity:1 !important;visibility:visible !important;transform:none !important;
+      height:auto;min-height:0;page-break-after:always;padding:24px}
+    .hud,.hint,#overview{display:none !important}
+  }
+</style>
+</head>
+<body>
+<div id="stage">
+  <div class="topbar"><div class="progress" id="progress"></div></div>
+
+  <!-- 1 ───── title -->
+  <section class="slide">
+    <div style="margin:auto 0">
+      <div class="anim"><div class="eyebrow">نظام إدارة محطات الوقود</div></div>
+      <div class="anim"><h1>سجل</h1></div>
+      <div class="anim"><div class="rule"></div></div>
+      <div class="anim"><p class="lead">منظومة عربية لإدارة المناوبات، قراءات المسدسات، التحصيلات،
+        رصيد الودائع، وتقارير الإدارة — من المتصفح ومن الهاتف.</p></div>
+      <div class="anim" style="margin-top:26px">
+        <span class="pill">واجهة عربية RTL</span>
+        <span class="pill ok">تعمل على الهاتف</span>
+        <span class="pill">بيانات مركزية على سيرفر الشركة</span>
+      </div>
+    </div>
+    <div class="hint">للتنقل: ← → أو المسافة · A تشغيل تلقائي · F ملء الشاشة · O نظرة عامة</div>
+  </section>
+
+  <!-- 2 ───── the problem -->
+  <section class="slide">
+    <div class="anim"><h2>التحدي اليومي اليوم</h2></div>
+    <div class="anim"><div class="rule"></div></div>
+    <div class="grid g2 anim tight" style="margin-top:4px">
+      <div class="card"><div class="ic">📋</div><h3>سجلات ورقية وجداول Excel</h3>
+        <p>أخطاء إدخال، ومراجعة شاقة، ونسخة واحدة قد تضيع.</p></div>
+      <div class="card"><div class="ic">🧑‍🔧</div><h3>موظفون غير تقنيين</h3>
+        <p>واجهات كثيرة ومعقدة تُصعّب التسجيل اليومي وتسبب أخطاء.</p></div>
+      <div class="card"><div class="ic">💰</div><h3>رصيد الودائع غير واضح</h3>
+        <p>لا أحد يعرف المتبقي من الوديعة بعد كل شحنة إلا بحساب يدوي.</p></div>
+      <div class="card"><div class="ic">⏳</div><h3>المعلومة تصل متأخرة</h3>
+        <p>المدير لا يرى حركة اليوم إلا في نهاية الأسبوع.</p></div>
+    </div>
+    <div class="note warn anim">النتيجة: وقت ضائع يومياً، وفروقات لا يُعرف سببها، وقرارات بلا أرقام موثوقة.</div>
+  </section>
+
+  <!-- 3 ───── the solution -->
+  <section class="slide">
+    <div class="anim"><h2>نظام واحد… كل شيء في مكانه</h2></div>
+    <div class="anim"><div class="rule"></div></div>
+    <div class="grid g2 anim tight">
+      <div class="card"><div class="ic">🏪</div><h3>شاشة لكل محطة</h3>
+        <p>كل محطة وحدة مستقلة: قراءاتها، تحصيلاتها، وخزاناتها.</p></div>
+      <div class="card"><div class="ic">🔐</div><h3>أربعة أدوار واضحة</h3>
+        <p>مدير النظام، مدير، مالي، مشرف — وشركة التوريد لرصيد الودائع.</p></div>
+      <div class="card"><div class="ic">📱</div><h3>تسجيل من الهاتف</h3>
+        <p>القراءات والإيرادات بأربعة أزرار كبيرة، بلا مصطلحات.</p></div>
+      <div class="card"><div class="ic">📊</div><h3>تقارير فورية</h3>
+        <p>يومية وشهرية، بيان مالي، وتصدير Excel.</p></div>
+    </div>
+    <div class="note ok anim">قاعدة التصميم: كل الأرقام المالية تُحسب في الخادم من المستندات المسجلة — لا يعيد المتصفح اختراع رقم.</div>
+  </section>
+
+  <!-- 4 ───── how it works -->
+  <section class="slide">
+    <div class="anim"><h2>كيف يعمل؟</h2></div>
+    <div class="anim"><div class="rule"></div></div>
+    <div class="flow anim">
+      <div class="step"><b>الهاتف / المتصفح</b><span>واجهة عربية بسيطة</span></div>
+      <div class="arrow">‹</div>
+      <div class="step"><b>تطبيق الويب</b><span>Vue 3 عربي RTL</span></div>
+      <div class="arrow">‹</div>
+      <div class="step"><b>الخادم</b><span>Frappe v15 + PostgreSQL</span></div>
+      <div class="arrow">‹</div>
+      <div class="step"><b>البيانات</b><span>نسخ احتياطي يومي</span></div>
+    </div>
+    <div class="grid g3 anim" style="margin-top:22px">
+      <div class="kpi"><div class="big-num" data-count="65">0</div><small>مطابقة شهرية مسجلة</small></div>
+      <div class="kpi"><div class="big-num" data-count="408">0</div><small>قراءة عداد</small></div>
+      <div class="kpi"><div class="big-num" data-count="31">0</div><small>نوع مستند في النظام</small></div>
+    </div>
+    <div class="note anim">مستضاف على سيرفر الشركة (VPS) مع نسخ احتياطي مجدول، وصلاحيات دقيقة لكل دور.</div>
+  </section>
+
+  <!-- 5 ───── roles -->
+  <section class="slide">
+    <div class="anim"><h2>الأدوار والصلاحيات</h2></div>
+    <div class="anim"><div class="rule"></div></div>
+    <table class="anim">
+      <tr><th>الدور</th><th>ماذا يرى ويفعل</th></tr>
+      <tr><td>مدير النظام</td><td>كل شيء: الإعدادات، المستخدمون، كل المحطات</td></tr>
+      <tr><td>مدير</td><td>لوحة التحكم، التقارير، إقفال اليوم، إدارة المحطات</td></tr>
+      <tr><td>مالي</td><td>التحصيل، المصروفات، المطابقة، التقارير المالية</td></tr>
+      <tr><td>مشرف (موظف المحطة)</td><td>الوضع البسيط: القراءات، الإيرادات، قراءة الخزان — لمحطته فقط</td></tr>
+      <tr><td>شركة التوريد</td><td>الشحنات ورصيد الودائع لمحطات شركتها فقط</td></tr>
+    </table>
+    <div class="note anim">ربط المستخدم بمحطة يجعل العزل فعلياً: مشرف محطة لا يستطيع قراءة بيانات محطة أخرى.</div>
+  </section>
+
+  <!-- 6 ───── daily cycle -->
+  <section class="slide">
+    <div class="anim"><h2>دورة العمل اليومية</h2></div>
+    <div class="anim"><div class="rule"></div></div>
+    <div class="flow anim">
+      <div class="step"><b>١. قراءات المسدسات</b><span>بداية ونهاية اليوم لكل مسدس</span></div>
+      <div class="arrow">‹</div>
+      <div class="step"><b>٢. المطابقة</b><span>التحصيل مقابل المبيعات المتوقعة</span></div>
+      <div class="arrow">‹</div>
+      <div class="step"><b>٣. إقفال اليوم</b><span>قيد واحد لا يقبل التكرار</span></div>
+      <div class="arrow">‹</div>
+      <div class="step"><b>٤. التقارير</b><span>لوحة المدير + تصدير Excel</span></div>
+    </div>
+    <div class="grid g3 anim" style="margin-top:24px">
+      <div class="card"><h3>اللترات</h3><p>تُحسب تلقائياً: القراءة الختامية ناقص الافتتاحية.</p></div>
+      <div class="card"><h3>الفرق</h3><p>مطابق / فائض / عجز — يظهر باللون والحالة.</p></div>
+      <div class="card"><h3>حماية البيانات</h3><p>لا حذف لمستند مرتبط، وكل تعديل مسجّل باسم صاحبه.</p></div>
+    </div>
+  </section>
+
+  <!-- 7 ───── the new deposit balance feature -->
+  <section class="slide">
+    <div class="anim"><div class="eyebrow">الميزة الجديدة</div></div>
+    <div class="anim"><h2>رصيد الوديعة يُخصم عند الاستلام</h2></div>
+    <div class="anim"><div class="rule"></div></div>
+    <div class="flow anim">
+      <div class="step"><b>وديعة الشركة</b><span class="big-num em" data-count="100000">0</span> <span>د.ل</span></div>
+      <div class="arrow">
+        <svg viewBox="0 0 38 18"><line class="flow-line" x1="36" y1="9" x2="4" y2="9" stroke="#1d4ed8" stroke-width="3"/><polygon points="0,9 9,4 9,14" fill="#1d4ed8"/></svg>
+      </div>
+      <div class="step"><b>شحنة مستلمة</b><span>20,000 لتر × 2.5 = </span><span class="big-num red" data-count="50000">0</span> <span>د.ل</span></div>
+      <div class="arrow">
+        <svg viewBox="0 0 38 18"><line class="flow-line" x1="36" y1="9" x2="4" y2="9" stroke="#1d4ed8" stroke-width="3" style="animation-delay:.5s"/><polygon points="0,9 9,4 9,14" fill="#1d4ed8"/></svg>
+      </div>
+      <div class="step"><b>الرصيد المتبقي</b><span class="big-num em" data-count="50000">0</span> <span>د.ل</span></div>
+    </div>
+    <div class="grid g3 anim" style="margin-top:22px">
+      <div class="card"><h3>يُخصم عند الاستلام فقط</h3><p>الشحنة المجدولة لا تخفض الرصيد؛ تظهر كالتزام قادم.</p></div>
+      <div class="card"><h3>مؤشر على لوحة التحكم</h3><p>الرصيد وآخر خصم وأمر «عرض السجل» أمام الإدارة مباشرة.</p></div>
+      <div class="card"><h3>سجل حركات كامل</h3><p>وديعة (+)، خصم شحنة (−)، والرصيد بعد كل حركة.</p></div>
+    </div>
+    <div class="note ok anim">لا حسابات يدوية: الرصيد محسوب من الوديعة ومن الشحنات المسجّلة، فلا يختلف رقمان في شاشتين.</div>
+  </section>
+
+  <!-- 8 ───── record screenshot -->
+  <section class="slide">
+    <div class="anim"><h2>سجل الرصيد — شاشة واضحة للإدارة</h2></div>
+    <div class="anim"><div class="rule"></div></div>
+    <div class="shot anim" style="flex:1;margin-bottom:16px"><img src="__IMG_RECORD__" alt="شاشة سجل رصيد الودائع" /></div>
+    <div class="note anim">الرصيد المتبقي، آخر خصم عند الاستلام، الشحنات المنتظرة، وحركات الرصيد بالتاريخ ورقم الفاتورة.</div>
+  </section>
+
+  <!-- 9 ───── simple mode + guided tour -->
+  <section class="slide">
+    <div class="anim"><h2>للموظف غير التقني: وضع بسيط وجولة تفاعلية</h2></div>
+    <div class="anim"><div class="rule"></div></div>
+    <div class="grid g2 anim" style="flex:1;align-items:stretch">
+      <div class="shot tall"><img src="__IMG_SIMPLE__" alt="الوضع البسيط على الهاتف" /></div>
+      <div class="shot tall"><img src="__IMG_TOUR__" alt="الجولة التفاعلية تشرح الأزرار" /></div>
+    </div>
+    <div class="note anim">الجولة تُعرض تلقائياً عند أول دخول، ويوجد زر «جولة تعريفية» في الشريط العلوي ويعاد تشغيلها في أي وقت.</div>
+  </section>
+
+  <!-- 10 ───── dashboard -->
+  <section class="slide">
+    <div class="anim"><h2>لوحة التحكم — اليوم في شاشة واحدة</h2></div>
+    <div class="anim"><div class="rule"></div></div>
+    <div class="shot anim" style="flex:1;margin-bottom:16px"><img src="__IMG_DASH__" alt="لوحة التحكم ومؤشر رصيد الوديعة" /></div>
+    <div class="note anim">رصيد الوديعة أعلى الشاشة، ثم الخطوة المطلوبة الآن، حالة القراءات، أرقام اليوم، خريطة المحطة، الخزانات، والتنبيهات.</div>
+  </section>
+
+  <!-- 11 ───── usability + accessibility + honest gaps -->
+  <section class="slide">
+    <div class="anim"><h2>السهولة والوصولية</h2></div>
+    <div class="anim"><div class="rule"></div></div>
+    <div class="grid g2 anim tight">
+      <div class="card"><div class="ic">🔎</div><h3>خط أكبر وتباين أفضل</h3>
+        <p>حد أدنى ١٢ بكسل للنص، وعناوين وحقول ١٤–١٦ بكسل، وتصحيح الألوان الباهتة.</p></div>
+      <div class="card"><div class="ic">👉</div><h3>أزرار كبيرة وواضحة</h3>
+        <p>مساحة لمس ٤٤ بكسل، أيقونة مع كلمة عربية لكل زر، وحدود تركيز ظاهرة.</p></div>
+      <div class="card"><div class="ic">⌨️</div><h3>تعمل بلوحة المفاتيح وقارئ الشاشة</h3>
+        <p>نوافذ حوار حقيقية، إغلاق بـ Esc، وإعلان صوتي للتنبيهات والرسائل.</p></div>
+      <div class="card"><div class="ic">✅</div><h3>مفحوصة آلياً</h3>
+        <p>فحص WCAG على لوحة التحكم، سجل الرصيد، الوضع البسيط، والجولة: صفر مشاكل حرجة.</p></div>
+    </div>
+    <div class="note warn anim">بشفافية: يتبقى للجاهزية الكاملة — شهادة HTTPS، سياسة كلمات مرور ومصادقة ثنائية، وضبط نهائي للجدار الناري.</div>
+  </section>
+
+  <!-- 12 ───── next steps -->
+  <section class="slide">
+    <div style="margin:auto 0">
+      <div class="anim"><h2>الخطوات التالية</h2></div>
+      <div class="anim"><div class="rule"></div></div>
+      <div class="grid g3 anim">
+        <div class="card"><div class="ic">1️⃣</div><h3>النشر على الإنتاج</h3>
+          <p>بعد موافقتكم: نسخة احتياطية، ثم ترقية ونشر مع مقارنة الأعداد قبل وبعد.</p></div>
+        <div class="card"><div class="ic">2️⃣</div><h3>تدريب الموظفين</h3>
+          <p>جلسة قصيرة على الوضع البسيط، مع الجولة التفاعلية ودليل عربي.</p></div>
+        <div class="card"><div class="ic">3️⃣</div><h3>تجربة أسبوع</h3>
+          <p>متابعة يومية للقراءات والفروقات، ثم إقرار التعديلات المطلوبة.</p></div>
+      </div>
+      <div class="anim" style="margin-top:28px">
+        <span class="pill ok">جاهز للعرض والتجربة الآن على بيئة الاختبار</span>
+      </div>
+      <div class="anim" style="margin-top:22px"><p class="lead">شكراً لكم — نبقى جاهزين لأي توضيح أو إضافة.</p></div>
+    </div>
+  </section>
+</div>
+
+<div class="hud">
+  <button id="prev" aria-label="السابق">→</button>
+  <span class="counter" id="counter">1 / 12</span>
+  <button id="next" aria-label="التالي">←</button>
+  <button id="auto" aria-label="تشغيل تلقائي">تشغيل تلقائي</button>
+  <button id="full" aria-label="ملء الشاشة">ملء الشاشة</button>
+  <button id="grid" aria-label="نظرة عامة">نظرة عامة</button>
+</div>
+
+<div id="overview"><div class="ogrid" id="ogrid"></div></div>
+
+<script>
+(function () {
+  const slides = Array.from(document.querySelectorAll('.slide'))
+  const total = slides.length
+  let index = 0
+  let autoTimer = null
+  const AUTO_MS = 12000
+
+  const counter = document.getElementById('counter')
+  const progress = document.getElementById('progress')
+  const overview = document.getElementById('overview')
+  const ogrid = document.getElementById('ogrid')
+
+  // --- scale the fixed 16:9 stage to the window -----------------------------
+  const stage = document.getElementById('stage')
+  function fit() {
+    const s = Math.min(window.innerWidth / 1280, window.innerHeight / 720)
+    stage.style.transform = 'scale(' + s + ')'
+    stage.style.left = (window.innerWidth - 1280 * s) / 2 + 'px'
+  }
+  window.addEventListener('resize', fit)
+  fit()
+
+  // --- slide switching ------------------------------------------------------
+  function show(n, dir) {
+    index = Math.max(0, Math.min(total - 1, n))
+    slides.forEach((el, i) => {
+      el.classList.toggle('active', i === index)
+      el.classList.remove('enter-next', 'enter-prev', 'leave-next', 'leave-prev')
+      if (i === index) el.classList.add(dir === -1 ? 'enter-prev' : 'enter-next')
+    })
+    counter.textContent = (index + 1) + ' / ' + total
+    progress.style.width = ((index + 1) / total * 100) + '%'
+    // keep the stage focused for keyboard users
+    Array.from(ogrid.children).forEach((b, i) => b.classList.toggle('current', i === index))
+    animateNumbers(slides[index])
+  }
+  const next = () => show(index + 1, 1)
+  const prev = () => show(index - 1, -1)
+
+  // --- animated counters (also re-run when a slide is shown again) ----------
+  function animateNumbers(slide) {
+    slide.querySelectorAll('[data-count]').forEach((el) => {
+      const target = Number(el.getAttribute('data-count')) || 0
+      const dur = 900
+      const t0 = performance.now()
+      function tick(now) {
+        const p = Math.min(1, (now - t0) / dur)
+        const eased = 1 - Math.pow(1 - p, 3)
+        el.textContent = Math.round(target * eased).toLocaleString('en-US')
+        if (p < 1) requestAnimationFrame(tick)
+      }
+      el.textContent = '0'
+      requestAnimationFrame(tick)
+    })
+  }
+
+  // --- autoplay ------------------------------------------------------------
+  const autoBtn = document.getElementById('auto')
+  function toggleAuto() {
+    if (autoTimer) {
+      clearInterval(autoTimer); autoTimer = null; autoBtn.textContent = 'تشغيل تلقائي'
+    } else {
+      autoTimer = setInterval(() => { index >= total - 1 ? show(0, 1) : next() }, AUTO_MS)
+      autoBtn.textContent = 'إيقاف التلقائي'
+    }
+  }
+
+  // --- overview -----------------------------------------------------------
+  slides.forEach((el, i) => {
+    const h = el.querySelector('h1,h2')
+    const b = document.createElement('button')
+    b.innerHTML = '<span class="onum">' + (i + 1) + '</span>' + (h ? h.textContent.trim() : 'شريحة ' + (i + 1))
+    b.addEventListener('click', () => { closeOverview(); show(i, i > index ? 1 : -1) })
+    ogrid.appendChild(b)
+  })
+  const openOverview = () => { overview.classList.add('open'); ogrid.children[index]?.focus() }
+  const closeOverview = () => overview.classList.remove('open')
+
+  // --- controls -----------------------------------------------------------
+  document.getElementById('next').addEventListener('click', next)
+  document.getElementById('prev').addEventListener('click', prev)
+  document.getElementById('grid').addEventListener('click', openOverview)
+  autoBtn.addEventListener('click', toggleAuto)
+  document.getElementById('full').addEventListener('click', () => {
+    document.fullscreenElement ? document.exitFullscreen() : document.documentElement.requestFullscreen()
+  })
+  overview.addEventListener('click', (e) => { if (e.target === overview) closeOverview() })
+
+  // Click/tap the stage: RTL forward = left half, back = right half.
+  stage.addEventListener('click', (e) => {
+    const x = e.clientX / window.innerWidth
+    x < 0.5 ? next() : prev()
+  })
+
+  document.addEventListener('keydown', (e) => {
+    if (e.key === 'Escape' && overview.classList.contains('open')) return closeOverview()
+    switch (e.key) {
+      case 'ArrowLeft': case 'ArrowUp': case ' ': case 'PageDown': case 'Enter': next(); break
+      case 'ArrowRight': case 'ArrowDown': case 'PageUp': case 'Backspace': prev(); break
+      case 'Home': show(0, -1); break
+      case 'End': show(total - 1, 1); break
+      case 'a': case 'A': toggleAuto(); break
+      case 'f': case 'F':
+        document.fullscreenElement ? document.exitFullscreen() : document.documentElement.requestFullscreen(); break
+      case 'o': case 'O': overview.classList.contains('open') ? closeOverview() : openOverview(); break
+      default: return
+    }
+    e.preventDefault()
+  })
+
+  // Touch swipe (RTL: swipe right-to-left advances).
+  let sx = null
+  stage.addEventListener('touchstart', (e) => { sx = e.touches[0].clientX }, { passive: true })
+  stage.addEventListener('touchend', (e) => {
+    if (sx === null) return
+    const dx = e.changedTouches[0].clientX - sx
+    if (Math.abs(dx) > 50) (dx < 0 ? next() : prev())
+    sx = null
+  }, { passive: true })
+
+  show(0, 1)
+  window.sejelDeck = { show, next, prev, total } // handy for testing/automation
+})()
+</script>
+</body>
+</html>

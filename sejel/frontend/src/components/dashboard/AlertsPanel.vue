@@ -24,7 +24,7 @@ function go(a) {
 </script>
 
 <template>
-  <div class="bg-white rounded-xl border border-gray-100 shadow-sm p-4">
+  <div class="bg-white rounded-xl border border-gray-100 shadow-sm p-4" data-tour="dashboard-alerts">
     <h3 class="font-bold flex items-center gap-2 mb-3">
       <Icon name="alert" :size="17" class="text-gray-400" /> التنبيهات
       <span v-if="alerts.length" class="text-xs font-normal bg-red-100 text-red-700 rounded-full px-2 py-0.5">{{ alerts.length }}</span>

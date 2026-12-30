@@ -208,7 +208,7 @@ const stationsNeedingWork = computed(() =>
     <!-- ============ STATION VIEW (isolated) ============ -->
     <div v-else-if="data" class="space-y-6">
       <!-- B. KPI SUMMARY (§4) — Arabic explanations on "?" hover -->
-      <div class="grid grid-cols-2 md:grid-cols-4 xl:grid-cols-7 gap-3">
+      <div class="grid grid-cols-2 md:grid-cols-4 xl:grid-cols-7 gap-3" data-tour="dashboard-kpis">
         <KpiCard icon="drop" label="إجمالي اللترات" :value="fmtNum(data.kpis.total_liters)" tone="blue"
           help="مجموع اللترات المباعة في مناوبات اليوم حسب قراءات العدادات (الختامية ناقص الافتتاحية)." />
         <KpiCard icon="receipt" label="المبيعات المتوقعة" :value="fmtMoney(data.kpis.expected_sales)" tone="gray"
@@ -227,7 +227,7 @@ const stationsNeedingWork = computed(() =>
       </div>
 
       <!-- قراءات اليوم — completion status (§22): very visible, click → entry screen -->
-      <router-link v-if="data?.readings_status" to="/readings" data-testid="readings-status"
+      <router-link v-if="data?.readings_status" to="/readings" data-testid="readings-status" data-tour="dashboard-readings-status"
         class="bg-white rounded-xl shadow-sm px-4 py-3 flex items-center gap-3 border-r-4 hover:shadow-md transition-shadow"
         :class="data.readings_status.pending === 0 ? 'border-green-500' : 'border-amber-500'">
         <span :class="data.readings_status.pending === 0 ? 'text-green-600' : 'text-amber-600'">
@@ -254,7 +254,7 @@ const stationsNeedingWork = computed(() =>
         <!-- main column -->
         <div class="xl:col-span-2 space-y-6">
           <!-- C. INTERACTIVE STATION MAP (§5–§10) -->
-          <section>
+          <section data-tour="dashboard-map">
             <h2 class="font-bold mb-3 flex items-center gap-2"><Icon name="layers" :size="18" class="text-gray-500" /> خريطة المحطة</h2>
             <StationMap
               :islands="data.islands"
@@ -265,7 +265,7 @@ const stationsNeedingWork = computed(() =>
           </section>
 
           <!-- D. TANKS (§11/§12) -->
-          <section>
+          <section data-tour="dashboard-tanks">
             <div class="flex items-center justify-between mb-3">
               <h2 class="font-bold flex items-center gap-2">
                 <Icon name="tank" :size="18" class="text-gray-500" /> الخزانات

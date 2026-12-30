@@ -2,11 +2,17 @@
   <div class="min-h-screen flex flex-col bg-gray-50" dir="rtl">
     <!-- Minimal top bar: app name, station, user, logout. No menus, no back
          stack — Simple Mode is four buttons deep, navigation is always forward. -->
-    <header class="sticky top-0 bg-gray-900 text-white z-20">
+    <header class="sticky top-0 bg-gray-900 text-white z-20" data-tour="simple-header">
       <div class="mx-auto max-w-lg px-4 py-3 flex items-center gap-3">
         <span class="text-lg font-bold">سجل</span>
         <span class="text-sm text-gray-200 truncate">{{ stationName }}</span>
         <span class="mr-auto text-sm text-gray-200">{{ userName }}</span>
+        <button @click="replayTour" aria-label="الجولة التعريفية" title="الجولة التعريفية"
+          class="grid place-items-center min-w-11 h-11 px-2 rounded-lg hover:bg-gray-800 text-gray-200"
+          data-testid="simple-tour-button">
+          <span class="text-lg" aria-hidden="true">🎓</span>
+          <span class="text-sm font-bold">جولة</span>
+        </button>
         <button @click="logout" aria-label="تسجيل خروج" title="تسجيل خروج"
           class="grid place-items-center w-11 h-11 rounded-lg hover:bg-gray-800 text-gray-300 hover:text-red-400">
           <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
@@ -34,6 +40,9 @@
           aria-label="إغلاق" @click="dismiss">✕</button>
       </div>
     </Transition>
+
+    <!-- Guided tour overlay (first login + «جولة» in the header) -->
+    <TourOverlay />
   </div>
 </template>
 
@@ -43,18 +52,27 @@ import { useRouter } from 'vue-router'
 import { useAuthStore } from '../stores/auth'
 import { useStationStore } from '../stores/station'
 import { useToast } from '../composables/useToast'
+import { useTour } from '../composables/useTour'
+import TourOverlay from '../components/TourOverlay.vue'
 
 const auth = useAuthStore()
 const stationStore = useStationStore()
 const router = useRouter()
 const { toast, dismiss, show } = useToast()
+const { maybeAutostart, replay } = useTour()
 
 const stationName = computed(() => stationStore.currentStationName || 'المحطة')
 const userName = computed(() => auth.user?.first_name || auth.user?.username || '')
 
+function replayTour() {
+  replay('simple')
+}
+
 onMounted(async () => {
   if (!auth.user) await auth.restore()
   if (!stationStore.loaded) await stationStore.init()
+  // First visit: offer the operator tour once.
+  maybeAutostart('simple')
 })
 
 async function logout() {

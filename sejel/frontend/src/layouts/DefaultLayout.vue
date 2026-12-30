@@ -15,7 +15,7 @@
         </div>
 
         <!-- Global station selector: one major selector for all functions -->
-        <div class="mb-4 px-1">
+        <div class="mb-4 px-1" data-tour="station-selector">
           <div class="text-[11px] text-gray-400 mb-1 px-1">المحطة الحالية</div>
           <div v-if="stationStore.isBound" class="bg-gray-800 border border-gray-700 rounded-xl px-3 py-2 text-sm">
             <div class="font-semibold text-white truncate">{{ stationStore.currentStationName || auth.user?.station_id || 'محطتك' }}</div>
@@ -37,17 +37,24 @@
           </div>
         </div>
         <!-- Nav links (grouped + role-filtered, Q1/Q3) — icons AND labels always visible -->
-        <nav class="space-y-1" aria-label="القائمة الرئيسية">
+        <nav class="space-y-1" aria-label="القائمة الرئيسية" data-tour="nav">
           <template v-for="(group, gi) in navGroups" :key="gi">
             <div v-if="group.title" class="sidebar-section-title">{{ group.title }}</div>
-            <router-link v-for="item in group.items" :key="item.to" :to="item.to"
-              class="sidebar-link" :class="{ active: isActive(item.to) }"
-              :title="item.label"
-              @click="onNavClick"
-            >
-              <span class="w-6 text-center shrink-0">{{ item.icon }}</span>
-              <span>{{ item.label }}</span>
-            </router-link>
+            <template v-for="item in group.items" :key="item.to || item.action">
+              <router-link v-if="!item.action" :to="item.to"
+                class="sidebar-link" :class="{ active: isActive(item.to) }"
+                :title="item.label"
+                @click="onNavClick"
+              >
+                <span class="w-6 text-center shrink-0">{{ item.icon }}</span>
+                <span>{{ item.label }}</span>
+              </router-link>
+              <button v-else type="button" class="sidebar-link w-full text-right"
+                :title="item.label" @click="replayTour(); onNavClick()">
+                <span class="w-6 text-center shrink-0">{{ item.icon }}</span>
+                <span>{{ item.label }}</span>
+              </button>
+            </template>
           </template>
         </nav>
       </div>
@@ -86,6 +93,14 @@
           <h1 class="text-base sm:text-lg font-bold text-gray-800 truncate min-w-0">سجل — نظام إدارة محطات الوقود</h1>
         </div>
         <div class="flex items-center gap-2 sm:gap-3 shrink-0">
+          <!-- Always-available guided tour: a visible button, not only the
+               first-login prompt. -->
+          <button @click="replayTour" data-testid="header-tour-button"
+            aria-label="الجولة التعريفية" title="الجولة التعريفية: دليل تفاعلي يشرح النظام خطوة بخطوة"
+            class="shrink-0 min-h-11 px-3 rounded-lg border border-blue-200 bg-blue-50 text-blue-800 hover:bg-blue-100 flex items-center gap-2">
+            <span class="text-lg leading-none" aria-hidden="true">🎓</span>
+            <span class="text-sm font-bold hidden sm:inline">جولة تعريفية</span>
+          </button>
           <span class="text-sm text-gray-500 hidden sm:block">{{ auth.user?.first_name || auth.user?.username }}</span>
           <span class="badge badge-blue text-xs">{{ roleLabel }}</span>
           <button @click="handleLogout" aria-label="تسجيل خروج" title="تسجيل خروج" class="shrink-0 grid place-items-center w-11 h-11 text-gray-400 hover:text-red-500 rounded-lg hover:bg-gray-100">
@@ -138,6 +153,9 @@
 
     <!-- Client-experience feedback widget (bottom corner) -->
     <UxFeedbackWidget />
+
+    <!-- Guided tour overlay (first login + «الجولة التعريفية» in the sidebar) -->
+    <TourOverlay />
   </div>
 </template>
 
@@ -147,9 +165,12 @@ import { useRouter, useRoute } from 'vue-router'
 import { useAuthStore } from '../stores/auth'
 import { useStationStore } from '../stores/station'
 import UxFeedbackWidget from '../components/UxFeedbackWidget.vue'
+import TourOverlay from '../components/TourOverlay.vue'
 import { useToast } from '../composables/useToast'
+import { useTour } from '../composables/useTour'
 
 const { toast, dismiss } = useToast()
+const { maybeAutostart, replay } = useTour()
 
 const auth = useAuthStore()
 const stationStore = useStationStore()
@@ -171,6 +192,8 @@ function onStationChange() {
 onMounted(async () => {
   if (!stationStore.loaded) await stationStore.init()
   selectedStation.value = stationStore.currentStation
+  // First visit: offer the tour for this user's journey (once, per tour key).
+  maybeAutostart('dashboard')
 })
 
 // History-aware back button: only meaningful if there is in-app history
@@ -182,6 +205,11 @@ const canGoBack = computed(() => {
 const onNavClick = () => {
   // collapse only on mobile (icon rail stays on desktop)
   if (window.innerWidth < 1024) sidebarOpen.value = false
+}
+
+// «الجولة التعريفية»: replay the tour for this screen, any time.
+function replayTour() {
+  replay('dashboard')
 }
 
 const roleLabel = computed(() => {
@@ -257,6 +285,12 @@ const navGroups = computed(() => {
         { to: '/settings/users', icon: '👤', label: 'إدارة المستخدمين', roles: ['admin'] },
         { to: '/settings/reference-data', icon: '🗂️', label: 'البيانات المرجعية', roles: ['admin', 'manager'] },
         { to: '/settings/marketing-companies', icon: '🏢', label: 'شركات التوريد', roles: ['admin', 'manager'], companyOnly: true },
+      ],
+    },
+    {
+      title: 'المساعدة',
+      items: [
+        { to: '#tour', action: 'tour', icon: '🎓', label: 'الجولة التعريفية' },
         { to: '/guide', icon: '📖', label: 'دليل الاستخدام' },
       ],
     },

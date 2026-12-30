@@ -3,7 +3,7 @@
     <!-- Day close: one button, one confirmation. Only for roles that may
          create the daily Reconciliation (canCloseDay); everyone else never
          sees it (per the rule: no error states, just absence). -->
-    <button v-if="mayCloseDay && !dayClosed" data-testid="simple-close-day" @click="closeDay"
+    <button v-if="mayCloseDay && !dayClosed" data-testid="simple-close-day" data-tour="simple-close-day" @click="closeDay"
       :disabled="closing || loading"
       class="w-full min-h-[56px] rounded-xl bg-gray-900 text-white font-bold text-base flex items-center justify-center gap-2 disabled:opacity-50">
       <Icon name="clock" :size="20" />
@@ -16,18 +16,18 @@
 
     <!-- The 4 primary actions. The unified Shipment form grants create to
          supervisors as well as managers, so every Simple Mode user sees it. -->
-    <div class="grid grid-cols-2 gap-3">
+    <div class="grid grid-cols-2 gap-3" data-tour="simple-actions">
       <RouterLink to="/simple/delivery" data-testid="simple-nav-delivery"
         class="btn-card bg-white border-blue-200 text-blue-900">
         <Icon name="island" :size="30" class="text-blue-500" />
         <span>توريد وقود</span>
       </RouterLink>
-      <RouterLink to="/simple/readings" data-testid="simple-nav-readings"
+      <RouterLink to="/simple/readings" data-testid="simple-nav-readings" data-tour="simple-nav-readings"
         class="btn-card bg-white border-gray-200 text-gray-900">
         <Icon name="gauge" :size="30" class="text-gray-500" />
         <span>قراءات المضخات</span>
       </RouterLink>
-      <RouterLink to="/simple/income" data-testid="simple-nav-income"
+      <RouterLink to="/simple/income" data-testid="simple-nav-income" data-tour="simple-nav-income"
         class="btn-card bg-white border-gray-200 text-gray-900">
         <Icon name="banknote" :size="30" class="text-gray-500" />
         <span>الإيرادات</span>
@@ -42,7 +42,7 @@
     <!-- Read-only Today summary. All values come from the same backend
          payloads Manager Mode uses; nothing is recomputed in the browser
          beyond summing what the API returned. -->
-    <section data-testid="simple-today" class="bg-white rounded-2xl border border-gray-200 shadow-sm p-4">
+    <section data-testid="simple-today" data-tour="simple-today" class="bg-white rounded-2xl border border-gray-200 shadow-sm p-4">
       <h2 class="font-bold text-gray-800 mb-3">اليوم</h2>
       <div v-if="loading" class="text-sm text-gray-600 py-4 text-center">جارٍ التحميل…</div>
       <div v-else-if="error" class="text-sm text-red-600 bg-red-50 border border-red-200 rounded-lg p-3">{{ error }}</div>
@@ -86,7 +86,7 @@
       <!-- Tank levels: the operator dips these tanks and orders fuel — seeing
            the level removes the "call the manager and ask" step. Same payload
            Manager Mode's gauges use (current_level / capacity / percent). -->
-      <div v-if="!loading && !error && tanks.length" data-testid="simple-tanks" class="mt-4 pt-3 border-t border-gray-100 space-y-2">
+      <div v-if="!loading && !error && tanks.length" data-testid="simple-tanks" data-tour="simple-tanks" class="mt-4 pt-3 border-t border-gray-100 space-y-2">
         <div class="flex items-center justify-between text-sm text-gray-500">
           <span>الخزانات</span>
           <span v-if="lowTanks.length" data-testid="simple-tank-alert" class="text-red-600 font-bold">
@@ -125,7 +125,7 @@
 
       <!-- Manager Mode: only for roles with broad access -->
       <div v-if="showManagerMode" class="mt-4 pt-3 border-t border-gray-100">
-        <RouterLink to="/" data-testid="simple-manager-mode"
+        <RouterLink to="/" data-testid="simple-manager-mode" data-tour="simple-manager-mode"
           class="text-sm text-blue-700 font-semibold hover:underline">الوضع الكامل (للمدير) ←</RouterLink>
       </div>
     </section>

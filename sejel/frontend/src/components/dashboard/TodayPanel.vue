@@ -9,7 +9,7 @@
     <!-- ---------- 0. deposit balance indicator (company/admin only) ---------- -->
     <!-- Backend computes every amount; shown as one big plain number with an
          icon and a link to the chronological balance record. -->
-    <router-link v-if="depositBalance?.enabled" to="/reports/deposit-balance"
+    <router-link v-if="depositBalance?.enabled" to="/reports/deposit-balance" data-tour="dashboard-balance"
       class="block bg-white rounded-2xl border-2 shadow-sm p-4 sm:p-5 hover:shadow-md transition-shadow"
       :class="depositBalance.balance < 0 ? 'border-red-300' : 'border-emerald-300'"
       data-testid="deposit-balance-card">
@@ -75,7 +75,7 @@
         <!-- the single obvious action; it changes with the state of the day -->
         <router-link
           :to="primaryAction.to"
-          data-testid="today-primary-action"
+          data-testid="today-primary-action" data-tour="dashboard-primary"
           class="mt-4 w-full sm:w-auto inline-flex items-center justify-center gap-2 px-6 py-4 rounded-xl text-white text-lg font-bold min-h-[56px] active:scale-[.99] transition"
           :class="primaryAction.tone">
           <Icon :name="primaryAction.icon" :size="22" />
