@@ -50,7 +50,13 @@ arrows) and navigation is keyboard/click/swipe driven.
 
 **Controls:** `← ↑ Space PageDown` = forward (RTL) · `→ ↓ PageUp` = back · `Home`/`End` · `A` autoplay ·
 `F` fullscreen · `O` slide overview · `Esc` closes the overview. Clicking the left half of the stage
-advances, the right half goes back. Printing the file gives one slide per page (PDF hand-out).
+advances, the right half goes back; on phones, swipe right-to-left advances and the HUD buttons work
+too. Printing the file gives one slide per page (PDF hand-out).
+
+**Cross-browser / phone support:** on wide screens the 16:9 stage scales to fit; on phones and
+portrait screens the deck switches to a responsive one-slide-at-a-time layout with readable Arabic
+text and scrollable slides. The first slide is visible even if scripts are blocked (no blank screen),
+and all images are inlined as base64 — no external requests, fonts or files needed.
 
 **Slides:** title · the problem · the solution · how it works · roles · daily cycle · the deposit-balance
 feature (animated) · bulk same-day shipments · balance record screen · Simple Mode + guided tour ·
@@ -67,11 +73,13 @@ cd presentation && python3 build.py --shots /path/to/screenshots   # writes seje
 # tour (UAT)
 cd /root/projects/Sejel/sejel/e2e-tests && QA_BASE=http://localhost:8007 node qa-tour-verify.js   # 18/18 PASS
 # deck (file://, self-contained)
-cd /root/projects/Sejel/sejel/e2e-tests && node qa-deck-verify.js                                 # 14/14 PASS
+cd /root/projects/Sejel/sejel/e2e-tests && node qa-deck-verify.js                                 # 13/13 PASS
+# deck on a phone viewport, standalone HTML in an empty folder, and JS-disabled fallback
+cd /root/projects/Sejel/sejel/e2e-tests && DECK=file:///tmp/sejel-standalone-deck/sejel-presentation.html node qa-deck-mobile-verify.js # 9/9 PASS
 ```
 
 The tour script checks autostart-once, completion memory, header/sidebar replay, Esc, `ArrowLeft`,
 the always-available tour button and deposit-balance step highlights, the operator tour, no failed API
-calls, and **axe-core** while the tour is open (0 critical/serious). The deck script checks 13 slides,
+calls, and **axe-core** while the tour is open (0 critical/serious). The deck scripts check 13 slides,
 keyboard/click/overview navigation, animated counters, embedded images rendering, **zero external
-requests** and no console errors.
+requests**, no console errors, plus mobile-readable layout, swipe/HUD navigation and the no-JS fallback.
