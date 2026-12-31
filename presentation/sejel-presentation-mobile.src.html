@@ -1,0 +1,322 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+<meta name="theme-color" content="#0f172a" />
+<title>سجل — عرض الجوال</title>
+<!--
+  Sejel — MOBILE-FIRST standalone Arabic (RTL) presentation.
+  Different file from sejel-presentation.html (desktop/projector): portrait
+  cards, larger text, labeled touch buttons, RTL swipe, tap-to-zoom images.
+  One self-contained file: all screenshots are inlined as base64 by build.py.
+
+  Navigation: swipe right-to-left for next, left-to-right for back, or use the
+  bottom «السابق / التالي» buttons. Arrow keys also work for testing.
+  The first slide is visible even if JavaScript is blocked.
+-->
+<style>
+  :root{--blue:#1d4ed8;--blue-soft:#e8eefc;--emerald:#047857;--emerald-soft:#e7f6f0;
+    --amber:#b45309;--amber-soft:#fdf3e2;--ink:#0f172a;--muted:#475569;
+    --line:#e2e8f0;--bg:#f4f7fb;--card:#fff}
+  *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+  html,body{margin:0;height:100%;overflow:hidden;background:var(--bg);
+    font-family:'Tajawal','Noto Kufi Arabic','Dubai','Segoe UI',Tahoma,Arial,sans-serif;color:var(--ink)}
+  #stage{position:fixed;inset:0;display:flex;flex-direction:column;background:var(--bg)}
+  .top{height:6px;flex:none;background:rgba(15,23,42,.08)}
+  .progress{height:100%;width:0;background:var(--blue);transition:width .3s ease}
+  #slides{position:relative;flex:1;min-height:0;overflow:hidden}
+  .slide{position:absolute;inset:0;display:none;flex-direction:column;gap:12px;
+    padding:18px 16px 14px;overflow-y:auto;overscroll-behavior:contain;touch-action:pan-y;
+    -webkit-overflow-scrolling:touch;opacity:0;transition:opacity .28s ease}
+  .slide.active{display:flex;opacity:1}
+  .eyebrow{font-size:15px;font-weight:800;color:var(--blue)}
+  h1{font-size:clamp(44px,13vw,64px);margin:0;line-height:1.05}
+  h2{font-size:clamp(26px,7.2vw,34px);margin:0;line-height:1.2}
+  h3{font-size:19px;margin:0;line-height:1.3}
+  p{margin:0;font-size:17px;line-height:1.65;color:var(--muted)}
+  .rule{height:5px;width:64px;border-radius:3px;background:var(--blue);flex:none}
+  .center{justify-content:center;margin:auto 0}
+  .card{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:14px 16px;
+    box-shadow:0 4px 14px rgba(15,23,42,.05)}
+  .card .ic{font-size:24px;display:block;margin-bottom:6px}
+  .card p{font-size:16px;line-height:1.55;margin-top:5px}
+  .stack{display:flex;flex-direction:column;gap:10px}
+  .row{display:flex;align-items:center;gap:12px;background:#fff;border:1px solid var(--line);
+    border-radius:14px;padding:12px 14px}
+  .row .n{width:34px;height:34px;flex:none;border-radius:10px;background:var(--blue-soft);
+    color:var(--blue);display:grid;place-items:center;font-weight:800;font-size:17px}
+  .row b{display:block;font-size:17px}
+  .row span{display:block;font-size:15px;color:var(--muted);margin-top:2px;line-height:1.45}
+  .pill{display:inline-block;font-size:15px;font-weight:800;padding:8px 13px;border-radius:999px;
+    background:var(--blue-soft);color:var(--blue);margin:0 5px 7px 0}
+  .pill.ok{background:var(--emerald-soft);color:var(--emerald)}
+  .big-num{font-size:clamp(34px,9vw,46px);font-weight:800;line-height:1.1;text-align:center}
+  .big-num.em{color:var(--emerald)}
+  .big-num.red{color:#b91c1c}
+  .kpi{background:#fff;border:1px solid var(--line);border-radius:14px;padding:12px;text-align:center}
+  .kpi small{display:block;color:var(--muted);font-size:14px;margin-top:4px}
+  .flow{display:flex;flex-direction:column;gap:8px}
+  .flow .arrow{text-align:center;color:var(--blue);font-size:24px;line-height:1}
+  .note{background:#fff;border-inline-start:5px solid var(--blue);border-radius:12px;
+    padding:11px 13px;font-size:16px;line-height:1.55;color:var(--muted)}
+  .note.ok{border-inline-start-color:var(--emerald)}
+  .note.warn{border-inline-start-color:var(--amber)}
+  .shot{background:#fff;border:1px solid var(--line);border-radius:14px;padding:6px;
+    box-shadow:0 8px 22px rgba(15,23,42,.1);text-align:center}
+  .shot img{display:block;width:100%;height:auto;max-height:32vh;object-fit:contain;border-radius:9px}
+  .shot.phone img{max-height:38vh;object-fit:contain}
+  .zoom-hint{font-size:13px;color:var(--muted);margin-top:5px}
+  .arrow-big{font-size:34px;color:var(--blue);text-align:center;line-height:1}
+
+  /* Touch navigation bar */
+  .hud{flex:none;background:var(--ink);color:#fff;padding:10px 12px calc(10px + env(safe-area-inset-bottom));
+    display:flex;align-items:center;gap:8px}
+  .hud button{font:inherit;font-size:16px;font-weight:800;min-height:48px;padding:0 16px;border:0;
+    border-radius:12px;cursor:pointer;background:rgba(255,255,255,.16);color:#fff}
+  .hud button.primary{background:var(--blue);flex:1}
+  .hud button:active{transform:scale(.98)}
+  .hud .counter{font-size:15px;font-weight:800;font-variant-numeric:tabular-nums;white-space:nowrap;padding:0 4px}
+
+  /* Fullscreen image viewer (tap a screenshot to read it up close) */
+  #viewer{position:fixed;inset:0;background:rgba(11,18,32,.96);z-index:60;display:none;
+    flex-direction:column;padding:12px;gap:10px}
+  #viewer.open{display:flex}
+  #viewer img{flex:1;min-height:0;max-width:100%;object-fit:contain;border-radius:10px}
+  #viewer button{min-height:48px;font:inherit;font-size:16px;font-weight:800;border:0;border-radius:12px;
+    background:rgba(255,255,255,.18);color:#fff}
+  @media (prefers-reduced-motion: reduce){.slide,.progress{transition:none}}
+</style>
+</head>
+<body>
+<div id="stage">
+  <div class="top"><div class="progress" id="progress"></div></div>
+  <div id="slides">
+
+    <!-- 1 ───── title -->
+    <section class="slide active center">
+      <div class="eyebrow">نظام إدارة محطات الوقود</div>
+      <h1>سجل</h1>
+      <div class="rule"></div>
+      <p>منظومة عربية لإدارة المناوبات، قراءات المسدسات، التحصيلات، رصيد الودائع، وتقارير الإدارة — من الهاتف والمتصفح.</p>
+      <div><span class="pill">واجهة عربية</span><span class="pill ok">تعمل على الهاتف</span><span class="pill">بيانات مركزية</span></div>
+      <div class="note">اسحب من اليمين إلى اليسار للانتقال، أو اضغط «التالي» بالأسفل.</div>
+    </section>
+
+    <!-- 2 ───── problem -->
+    <section class="slide">
+      <h2>التحدي اليومي</h2><div class="rule"></div>
+      <div class="stack">
+        <div class="card"><span class="ic">📋</span><h3>سجلات ورقية وExcel</h3><p>أخطاء إدخال ومراجعة شاقة ونسخة واحدة قد تضيع.</p></div>
+        <div class="card"><span class="ic">🧑‍🔧</span><h3>موظفون غير تقنيين</h3><p>واجهات معقدة تُصعّب التسجيل اليومي.</p></div>
+        <div class="card"><span class="ic">💰</span><h3>رصيد الودائع غير واضح</h3><p>لا يُعرف المتبقي بعد كل شحنة إلا بحساب يدوي.</p></div>
+        <div class="card"><span class="ic">⏳</span><h3>المعلومة تصل متأخرة</h3><p>المدير لا يرى حركة اليوم إلا متأخراً.</p></div>
+      </div>
+    </section>
+
+    <!-- 3 ───── solution -->
+    <section class="slide">
+      <h2>نظام واحد… كل شيء في مكانه</h2><div class="rule"></div>
+      <div class="stack">
+        <div class="card"><span class="ic">🏪</span><h3>شاشة لكل محطة</h3><p>كل محطة وحدة مستقلة: قراءاتها وتحصيلاتها وخزاناتها.</p></div>
+        <div class="card"><span class="ic">🔐</span><h3>أدوار واضحة</h3><p>مدير، مالي، مشرف، وشركة توريد — بصلاحيات محددة.</p></div>
+        <div class="card"><span class="ic">📱</span><h3>تسجيل من الهاتف</h3><p>أربعة أزرار كبيرة بلا مصطلحات تقنية.</p></div>
+        <div class="card"><span class="ic">📊</span><h3>تقارير فورية</h3><p>يومية وشهرية مع تصدير Excel.</p></div>
+      </div>
+      <div class="note ok">كل الأرقام تُحسب في الخادم من المستندات المسجلة — لا أرقام مُخترعة في المتصفح.</div>
+    </section>
+
+    <!-- 4 ───── how it works -->
+    <section class="slide">
+      <h2>كيف يعمل؟</h2><div class="rule"></div>
+      <div class="flow">
+        <div class="card"><h3>📱 الهاتف / المتصفح</h3><p>واجهة عربية بسيطة</p></div>
+        <div class="arrow-big">↓</div>
+        <div class="card"><h3>⚙️ تطبيق الويب</h3><p>Vue 3 عربي RTL</p></div>
+        <div class="arrow-big">↓</div>
+        <div class="card"><h3>🗄️ الخادم</h3><p>Frappe v15 + PostgreSQL على سيرفر الشركة، مع نسخ احتياطي يومي</p></div>
+      </div>
+      <div class="stack">
+        <div class="kpi"><div class="big-num em" data-count="65">0</div><small>مطابقة شهرية مسجلة</small></div>
+        <div class="kpi"><div class="big-num" data-count="408">0</div><small>قراءة عداد</small></div>
+      </div>
+    </section>
+
+    <!-- 5 ───── roles -->
+    <section class="slide">
+      <h2>الأدوار والصلاحيات</h2><div class="rule"></div>
+      <div class="stack">
+        <div class="row"><div class="n">1</div><div><b>مدير النظام</b><span>كل شيء: الإعدادات، المستخدمون، كل المحطات</span></div></div>
+        <div class="row"><div class="n">2</div><div><b>المدير</b><span>لوحة التحكم، التقارير، إقفال اليوم، إدارة المحطات</span></div></div>
+        <div class="row"><div class="n">3</div><div><b>المالي</b><span>التحصيل، المصروفات، المطابقة، التقارير المالية</span></div></div>
+        <div class="row"><div class="n">4</div><div><b>مشرف المحطة</b><span>الوضع البسيط — لمحطته فقط</span></div></div>
+        <div class="row"><div class="n">5</div><div><b>شركة التوريد</b><span>الشحنات ورصيد الودائع لمحطات شركتها فقط</span></div></div>
+      </div>
+    </section>
+
+    <!-- 6 ───── daily cycle -->
+    <section class="slide">
+      <h2>دورة العمل اليومية</h2><div class="rule"></div>
+      <div class="flow">
+        <div class="row"><div class="n">١</div><div><b>قراءات المسدسات</b><span>بداية ونهاية اليوم لكل مسدس</span></div></div>
+        <div class="arrow-big">↓</div>
+        <div class="row"><div class="n">٢</div><div><b>المطابقة</b><span>التحصيل مقابل المبيعات المتوقعة</span></div></div>
+        <div class="arrow-big">↓</div>
+        <div class="row"><div class="n">٣</div><div><b>إقفال اليوم</b><span>قيد واحد لا يقبل التكرار</span></div></div>
+        <div class="arrow-big">↓</div>
+        <div class="row"><div class="n">٤</div><div><b>التقارير</b><span>لوحة المدير + تصدير Excel</span></div></div>
+      </div>
+      <div class="note">عند وصول عدة شحنات في اليوم نفسه، تُسجَّل كلها من شاشة «عدة شحنات» دفعة واحدة.</div>
+    </section>
+
+    <!-- 7 ───── deposit balance -->
+    <section class="slide">
+      <div class="eyebrow">الميزة الجديدة</div>
+      <h2>رصيد الوديعة يُخصم عند الاستلام</h2><div class="rule"></div>
+      <div class="kpi"><div class="big-num em" data-count="100000">0</div><small>وديعة الشركة (د.ل)</small></div>
+      <div class="arrow-big">↓</div>
+      <div class="card"><h3>شحنة مستلمة</h3><p>20,000 لتر × 2.5 = <strong>50,000 د.ل</strong> تُخصم عند الاستلام فقط</p></div>
+      <div class="arrow-big">↓</div>
+      <div class="kpi"><div class="big-num em" data-count="50000">0</div><small>الرصيد المتبقي (د.ل)</small></div>
+      <div class="note ok">الشحنات المجدولة لا تخصم الرصيد؛ تظهر كالتزام قادم. والرصيد محسوب من الوديعة والشحنات المسجلة فلا يختلف رقمان في شاشتين.</div>
+    </section>
+
+    <!-- 8 ───── bulk entry -->
+    <section class="slide">
+      <h2>عدة شحنات… دفعة واحدة</h2><div class="rule"></div>
+      <div class="shot"><img src="__IMG_BULK__" alt="نموذج إدخال عدة شحنات" /><div class="zoom-hint">اضغط على الصورة لتكبيرها</div></div>
+      <div class="card"><h3>صف لكل فاتورة</h3><p>المحطة والتاريخ يُحدّدان مرة واحدة، ثم تضيف صفاً لكل شحنة وصلت.</p></div>
+      <div class="card"><h3>لا تضيع بياناتك عند الخطأ</h3><p>الشحنات الصحيحة تُحفظ، والناقصة تظهر رسالتها بجانبها لتعديلها فقط.</p></div>
+    </section>
+
+    <!-- 9 ───── balance record -->
+    <section class="slide">
+      <h2>سجل الرصيد — واضح للإدارة</h2><div class="rule"></div>
+      <div class="shot"><img src="__IMG_RECORD__" alt="شاشة سجل رصيد الودائع" /><div class="zoom-hint">اضغط على الصورة لتكبيرها</div></div>
+      <div class="note">الرصيد المتبقي، آخر خصم عند الاستلام، الشحنات المنتظرة، وحركات الرصيد بالتاريخ ورقم الفاتورة.</div>
+    </section>
+
+    <!-- 10 ───── simple mode + tour -->
+    <section class="slide">
+      <h2>للموظف: وضع بسيط وجولة تفاعلية</h2><div class="rule"></div>
+      <div class="shot phone"><img src="__IMG_SIMPLE__" alt="الوضع البسيط على الهاتف" /><div class="zoom-hint">اضغط للتكبير</div></div>
+      <div class="shot phone"><img src="__IMG_TOUR__" alt="الجولة التفاعلية تشرح الأزرار" /><div class="zoom-hint">اضغط للتكبير</div></div>
+      <div class="note">الجولة تظهر عند أول دخول، وزر «جولة تعريفية» يعيد تشغيلها في أي وقت.</div>
+    </section>
+
+    <!-- 11 ───── dashboard -->
+    <section class="slide">
+      <h2>لوحة التحكم — اليوم في شاشة واحدة</h2><div class="rule"></div>
+      <div class="shot"><img src="__IMG_DASH__" alt="لوحة التحكم ومؤشر رصيد الوديعة" /><div class="zoom-hint">اضغط على الصورة لتكبيرها</div></div>
+      <div class="note">رصيد الوديعة أعلى الشاشة، ثم الخطوة المطلوبة الآن، حالة القراءات، أرقام اليوم، الخزانات، والتنبيهات.</div>
+    </section>
+
+    <!-- 12 ───── accessibility -->
+    <section class="slide">
+      <h2>السهولة والوصولية</h2><div class="rule"></div>
+      <div class="stack">
+        <div class="card"><span class="ic">🔎</span><h3>خط أكبر وتباين أفضل</h3><p>حد أدنى 12 بكسل للنص، وتصحيح الألوان الباهتة.</p></div>
+        <div class="card"><span class="ic">👉</span><h3>أزرار كبيرة وواضحة</h3><p>مساحة لمس 44 بكسل، وأيقونة مع كلمة عربية لكل زر.</p></div>
+        <div class="card"><span class="ic">⌨️</span><h3>لوحة المفاتيح وقارئ الشاشة</h3><p>نوافذ حوار حقيقية، Esc، وإعلان صوتي للرسائل.</p></div>
+        <div class="card"><span class="ic">✅</span><h3>مفحوصة آلياً</h3><p>فحص WCAG: صفر مشاكل حرجة أو خطيرة.</p></div>
+      </div>
+      <div class="note warn">بشفافية: يتبقى HTTPS، سياسة كلمات مرور ومصادقة ثنائية، وضبط الجدار الناري.</div>
+    </section>
+
+    <!-- 13 ───── next steps -->
+    <section class="slide center">
+      <h2>الخطوات التالية</h2><div class="rule"></div>
+      <div class="stack">
+        <div class="row"><div class="n">1</div><div><b>النشر على الإنتاج</b><span>نسخة احتياطية ثم ترقية بعد موافقتكم</span></div></div>
+        <div class="row"><div class="n">2</div><div><b>تدريب الموظفين</b><span>جلسة قصيرة على الوضع البسيط والجولة</span></div></div>
+        <div class="row"><div class="n">3</div><div><b>تجربة أسبوع</b><span>متابعة يومية ثم إقرار التعديلات</span></div></div>
+      </div>
+      <p>شكراً لكم — نبقى جاهزين لأي توضيح أو إضافة.</p>
+    </section>
+
+  </div>
+  <div class="hud">
+    <button id="prev" aria-label="السابق">→ السابق</button>
+    <span class="counter" id="counter">1 / 13</span>
+    <button id="next" class="primary" aria-label="التالي">التالي ←</button>
+  </div>
+</div>
+
+<div id="viewer" role="dialog" aria-modal="true" aria-label="عرض الصورة بالحجم الكامل">
+  <img id="viewer-img" alt="صورة مكبّرة" />
+  <button id="viewer-close">إغلاق ✕</button>
+</div>
+
+<script>
+(function(){
+  const slides = Array.from(document.querySelectorAll('.slide'))
+  const total = slides.length
+  let index = 0
+  const progress = document.getElementById('progress')
+  const counter = document.getElementById('counter')
+  const viewer = document.getElementById('viewer')
+  const viewerImg = document.getElementById('viewer-img')
+
+  function animateNumbers(slide){
+    slide.querySelectorAll('[data-count]').forEach(el=>{
+      const target = Number(el.getAttribute('data-count')) || 0
+      const t0 = performance.now(), dur = 850
+      function tick(now){
+        const p = Math.min(1,(now-t0)/dur)
+        el.textContent = Math.round(target*(1-Math.pow(1-p,3))).toLocaleString('en-US')
+        if(p<1) requestAnimationFrame(tick)
+      }
+      el.textContent='0'; requestAnimationFrame(tick)
+    })
+  }
+  function show(n){
+    index = Math.max(0, Math.min(total-1, n))
+    slides.forEach((s,i)=>{
+      s.classList.toggle('active', i===index)
+      if(i===index){ s.scrollTop = 0; animateNumbers(s) }
+    })
+    counter.textContent = (index+1)+' / '+total
+    progress.style.width = ((index+1)/total*100)+'%'
+  }
+  const next=()=>show(index+1), prev=()=>show(index-1)
+  document.getElementById('next').addEventListener('click',next)
+  document.getElementById('prev').addEventListener('click',prev)
+
+  // RTL horizontal swipe (right-to-left = next); vertical scroll stays native.
+  let sx=null, sy=null
+  const slidesEl = document.getElementById('slides')
+  slidesEl.addEventListener('touchstart',e=>{
+    sx=e.touches[0].clientX; sy=e.touches[0].clientY
+  },{passive:true})
+  slidesEl.addEventListener('touchend',e=>{
+    if(sx===null) return
+    const dx=e.changedTouches[0].clientX-sx, dy=e.changedTouches[0].clientY-sy
+    if(Math.abs(dx)>55 && Math.abs(dx)>Math.abs(dy)*1.3) (dx<0?next():prev())
+    sx=null; sy=null
+  },{passive:true})
+
+  // Tap a screenshot to inspect it fullscreen, tap again or close to return.
+  document.querySelectorAll('.shot img').forEach(img=>{
+    img.addEventListener('click',()=>{ viewerImg.src=img.src; viewerImg.alt=img.alt; viewer.classList.add('open') })
+  })
+  function closeViewer(){ viewer.classList.remove('open'); viewerImg.src='' }
+  document.getElementById('viewer-close').addEventListener('click',closeViewer)
+  viewer.addEventListener('click',e=>{ if(e.target===viewer || e.target===viewerImg) closeViewer() })
+
+  document.addEventListener('keydown',e=>{
+    if(viewer.classList.contains('open')){ if(e.key==='Escape') closeViewer(); return }
+    switch(e.key){
+      case 'ArrowLeft': case 'ArrowUp': case ' ': case 'PageDown': next(); break
+      case 'ArrowRight': case 'ArrowDown': case 'PageUp': prev(); break
+      case 'Home': show(0); break
+      case 'End': show(total-1); break
+      default: return
+    }
+    e.preventDefault()
+  })
+  show(0)
+  window.sejelMobileDeck = { show, next, prev, total }
+})()
+</script>
+</body>
+</html>

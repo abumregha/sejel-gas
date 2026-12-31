@@ -5,7 +5,7 @@ Inlines the UAT screenshots as base64 into the HTML source so the deck is a
 single file with no external requests (works from file://, a USB stick, or
 email). Screenshots are downscaled to keep the file around ~700 KB.
 
-    python3 build.py                 # writes sejel-presentation.html next to this file
+    python3 build.py                 # writes desktop + mobile HTML files next to this file
     python3 build.py --shots DIR     # use screenshots from another folder
 """
 import argparse
@@ -48,20 +48,27 @@ def main():
     args = ap.parse_args()
 
     shots = pathlib.Path(args.shots)
-    src = (HERE / "sejel-presentation.src.html").read_text(encoding="utf-8")
-
+    sources = [
+        ("sejel-presentation.src.html", "sejel-presentation.html"),
+        ("sejel-presentation-mobile.src.html", "sejel-presentation-mobile.html"),
+    ]
+    encoded = {}
     for token, name in TOKENS.items():
         img = shots / name
         if not img.exists():
             print(f"! missing screenshot {img}", file=sys.stderr)
-            src = src.replace(token, "")
+            encoded[token] = ""
             continue
-        src = src.replace(token, encode(img, max_height=1050 if token == "__IMG_BULK__" else None))
+        encoded[token] = encode(img, max_height=1050 if token == "__IMG_BULK__" else None)
         print(f"  inlined {name} ({img.stat().st_size // 1024} KB)")
 
-    out = HERE / "sejel-presentation.html"
-    out.write_text(src, encoding="utf-8")
-    print(f"✓ {out} ({out.stat().st_size // 1024} KB)")
+    for src_name, out_name in sources:
+        src = (HERE / src_name).read_text(encoding="utf-8")
+        for token, data in encoded.items():
+            src = src.replace(token, data)
+        out = HERE / out_name
+        out.write_text(src, encoding="utf-8")
+        print(f"✓ {out} ({out.stat().st_size // 1024} KB)")
 
 
 if __name__ == "__main__":

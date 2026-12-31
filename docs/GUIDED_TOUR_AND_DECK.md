@@ -40,23 +40,27 @@ first visit to a screen and is always available from a visible button — never 
 
 | File | Role |
 |---|---|
-| `presentation/sejel-presentation.src.html` | Deck source. 12 Arabic RTL slides, JS slide engine. |
-| `presentation/build.py` | Inlines the UAT screenshots as base64 → the deliverable file. |
-| `presentation/sejel-presentation.html` | **The file to present/share** (~450 KB, no external requests). 13 Arabic RTL slides, including dedicated slides for the deposit-balance deduction, bulk same-day shipment entry, screenshots, the guided tour and accessibility. |
+| `presentation/sejel-presentation.src.html` | Desktop/projector deck source (16:9 stage, 13 slides, JS slide engine). |
+| `presentation/sejel-presentation-mobile.src.html` | Phone-first deck source (portrait cards, 13 slides, larger text, tap-to-zoom screenshots). |
+| `presentation/build.py` | Inlines the UAT screenshots as base64 → both deliverable HTML files. |
+| `presentation/sejel-presentation.html` | **Desktop file to share** (~480 KB, no external requests). 13 Arabic RTL slides, including deposit-balance deduction, bulk same-day shipment entry, screenshots, guided tour and accessibility. |
+| `presentation/sejel-presentation-mobile.html` | **Phone-first file to share** (~470 KB, no external requests). Same 13-slide story rewritten for small screens: portrait cards, 17px body / ~47–51px titles, labeled «السابق / التالي» touch buttons, RTL swipe, scrollable slides, tap any screenshot to zoom fullscreen. |
 
-**Why this instead of PowerPoint:** it is one HTML file that opens in any browser, offline, and can be
+**Why this instead of PowerPoint:** each is one HTML file that opens in any browser, offline, and can be
 emailed or put on a USB stick. Slides animate (staggered reveals, animated counters, animated flow
 arrows) and navigation is keyboard/click/swipe driven.
 
-**Controls:** `← ↑ Space PageDown` = forward (RTL) · `→ ↓ PageUp` = back · `Home`/`End` · `A` autoplay ·
+**Desktop controls:** `← ↑ Space PageDown` = forward (RTL) · `→ ↓ PageUp` = back · `Home`/`End` · `A` autoplay ·
 `F` fullscreen · `O` slide overview · `Esc` closes the overview. Clicking the left half of the stage
-advances, the right half goes back; on phones, swipe right-to-left advances and the HUD buttons work
-too. Printing the file gives one slide per page (PDF hand-out).
+advances, the right half goes back. Printing the file gives one slide per page (PDF hand-out).
 
-**Cross-browser / phone support:** on wide screens the 16:9 stage scales to fit; on phones and
-portrait screens the deck switches to a responsive one-slide-at-a-time layout with readable Arabic
-text and scrollable slides. The first slide is visible even if scripts are blocked (no blank screen),
-and all images are inlined as base64 — no external requests, fonts or files needed.
+**Mobile copy controls:** swipe right-to-left to advance, left-to-right to go back, or use the labeled
+«السابق / التالي» buttons at the bottom; tap any screenshot to inspect it fullscreen. Vertical scrolling
+inside a slide is native.
+
+**Cross-browser / phone support:** the desktop deck also falls back to a responsive layout on phones
+and portrait screens. Both files show slide 1 even if scripts are blocked (no blank screen), and all
+images are inlined as base64 — no external requests, fonts or files needed.
 
 **Slides:** title · the problem · the solution · how it works · roles · daily cycle · the deposit-balance
 feature (animated) · bulk same-day shipments · balance record screen · Simple Mode + guided tour ·
@@ -64,7 +68,7 @@ dashboard · usability & accessibility (with the honest remaining gaps) · next 
 
 **Rebuild after changing screenshots:**
 ```bash
-cd presentation && python3 build.py --shots /path/to/screenshots   # writes sejel-presentation.html
+cd presentation && python3 build.py --shots /path/to/screenshots   # writes BOTH HTML files
 ```
 
 ## 3. Verification
@@ -76,10 +80,13 @@ cd /root/projects/Sejel/sejel/e2e-tests && QA_BASE=http://localhost:8007 node qa
 cd /root/projects/Sejel/sejel/e2e-tests && node qa-deck-verify.js                                 # 13/13 PASS
 # deck on a phone viewport, standalone HTML in an empty folder, and JS-disabled fallback
 cd /root/projects/Sejel/sejel/e2e-tests && DECK=file:///tmp/sejel-standalone-deck/sejel-presentation.html node qa-deck-mobile-verify.js # 9/9 PASS
+# dedicated phone-first copy, standalone in an empty folder, two phone sizes
+cd /root/projects/Sejel/sejel/e2e-tests && node qa-mobile-deck-verify.js                           # 13/13 PASS (390x844 and 360x740)
 ```
 
 The tour script checks autostart-once, completion memory, header/sidebar replay, Esc, `ArrowLeft`,
 the always-available tour button and deposit-balance step highlights, the operator tour, no failed API
 calls, and **axe-core** while the tour is open (0 critical/serious). The deck scripts check 13 slides,
 keyboard/click/overview navigation, animated counters, embedded images rendering, **zero external
-requests**, no console errors, plus mobile-readable layout, swipe/HUD navigation and the no-JS fallback.
+requests**, no console errors, plus mobile-readable layout, swipe/HUD navigation, tap-to-zoom,
+no horizontal overflow and the no-JS fallback.
